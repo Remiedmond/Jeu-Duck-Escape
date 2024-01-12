@@ -13,6 +13,7 @@ import fr.iutlens.mmi.demo.game.sprite.spriteListOf
 import fr.iutlens.mmi.demo.game.sprite.tiledArea
 import fr.iutlens.mmi.demo.game.sprite.toMutableTileMap
 import fr.iutlens.mmi.demo.game.transform.FocusTransform
+import fr.iutlens.mmi.demo.utils.Music
 import fr.iutlens.mmi.demo.utils.loadSpritesheet
 import kotlin.math.abs
 
@@ -49,6 +50,7 @@ fun makeGameA(): Game {
         } else {
             sprite.y += if (dy>0) tileMap.h else -tileMap.h
         }
+        Music.playSound(R.raw.message)
     }
 }
 

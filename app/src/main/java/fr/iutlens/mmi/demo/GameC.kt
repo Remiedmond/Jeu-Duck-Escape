@@ -14,6 +14,7 @@ import fr.iutlens.mmi.demo.game.sprite.tiledArea
 import fr.iutlens.mmi.demo.game.sprite.toMutableTileMap
 import fr.iutlens.mmi.demo.game.sprite.toSprite
 import fr.iutlens.mmi.demo.game.transform.FitTransform
+import fr.iutlens.mmi.demo.utils.Music
 import fr.iutlens.mmi.demo.utils.SpriteSheet
 import fr.iutlens.mmi.demo.utils.loadSpritesheet
 
@@ -57,6 +58,7 @@ fun makeGameC(): Game {
         val target  =  list[x,y]
         if (target != null) {
             list.remove(target)
+            Music.playSound(R.raw.message)
         }
     }
 

@@ -4,20 +4,26 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import fr.iutlens.mmi.demo.utils.Music.mute
 import fr.iutlens.mmi.demo.ui.theme.MyApplicationTheme
+import fr.iutlens.mmi.demo.utils.Music
+import fr.iutlens.mmi.demo.utils.loadSound
 
 import fr.iutlens.mmi.demo.utils.loadSpritesheet
 
@@ -28,6 +34,8 @@ class MainActivity : ComponentActivity() {
         loadSpritesheet(R.drawable.decor, 5, 4)
         loadSpritesheet(R.drawable.perso, 3, 1)
 
+        loadSound(R.raw.message)
+
         val gameA = makeGameA()
         val gameB = makeGameB()
         val gameC = makeGameC()
@@ -35,10 +43,11 @@ class MainActivity : ComponentActivity() {
         setContent {
             MyApplicationTheme {
                 var game by remember{ mutableStateOf(gameA) }
+                game.View(modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black))
 
-               game.View(modifier = Modifier.fillMaxSize().background(Color.Black))
-
-                Row{
+                Row( horizontalArrangement = Arrangement.SpaceBetween){
                     Button(modifier = Modifier.padding(4.dp), onClick = { game = gameA }) {
                         Text(text = "Game A")
                     }
@@ -48,17 +57,22 @@ class MainActivity : ComponentActivity() {
                     Button(modifier = Modifier.padding(4.dp), onClick = { game = gameC }) {
                         Text(text = "Game C")
                     }
+                    Spacer(modifier = Modifier.weight(1f))
+                    Button(modifier = Modifier.padding(8.dp), onClick = { mute = !mute }) {
+                        Icon(painter = painterResource(id =
+                        if (!mute) android.R.drawable.ic_lock_silent_mode
+                        else android.R.drawable.ic_lock_silent_mode_off),"")
+                    }
                 }
+                Music(id = R.raw.jungle)
             }
         }
     }
+
+    override fun onPause() {
+        super.onPause()
+        mute = true
+    }
 }
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
 

@@ -36,7 +36,7 @@ fun makeGameB(): Game {
                 "6789A" +
                 "BCDEF" +
                 "GHIJK")
-    val tileMap = SpriteSheet.get(R.drawable.decor)?.tiledArea(map) !!
+    val tileMap = R.drawable.decor.tiledArea(map)
    // val sprite = BasicSprite(R.drawable.car,3.5f*tileMap.w,2.5f*tileMap.h)
     val list = mutableSpriteListOf() // Notre liste de sprites
     repeat(7){ // On crée plusieurs sprites aléatoires
@@ -58,7 +58,7 @@ fun makeGameB(): Game {
     var current : Sprite? = null
 
     game.onDragStart = { (x,y) ->
-        current = list.get(x,y)
+        current = list[x, y]
     }
 
     game.onDragMove = { (x,y)->

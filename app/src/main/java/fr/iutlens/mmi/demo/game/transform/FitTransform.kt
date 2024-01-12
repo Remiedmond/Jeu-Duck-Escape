@@ -4,7 +4,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Matrix
 import fr.iutlens.mmi.demo.game.sprite.Sprite
-import fr.iutlens.mmi.demo.game.transform.CameraTransform
 import kotlin.math.min
 
 /**
@@ -17,8 +16,6 @@ import kotlin.math.min
 class FitTransform(val sprite: Sprite) : CameraTransform {
     private val transform = Matrix()
     private val reverse = Matrix()
-
-    private var point = FloatArray(2)
 
     override fun getMatrix(size: Size): Matrix {
         val boundingBox = sprite.boundingBox

@@ -27,7 +27,7 @@ object Music {
     private val soundMap = mutableMapOf<Int,Int>()
 
     fun loadSound(context: Context, id: Int){
-        val soundId = soundMap.getOrPut(id) { soundPool.load(context,id,1) }
+        soundMap.getOrPut(id) { soundPool.load(context,id,1) }
     }
     fun playSound(id: Int,
                   leftVolume: Float = 1f,
@@ -44,6 +44,11 @@ object Music {
     operator fun invoke(id: Int){
         val context = LocalContext.current
         val musicPlayer = MediaPlayer.create(context, id)
+        musicPlayer.setAudioAttributes(
+            AudioAttributes.Builder()
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                .setUsage(AudioAttributes.USAGE_GAME).build()
+        )
 
         if (!mute) DisposableEffect(Unit) {
             musicPlayer.isLooping = true

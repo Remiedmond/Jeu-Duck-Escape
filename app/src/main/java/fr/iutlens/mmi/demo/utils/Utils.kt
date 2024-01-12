@@ -7,12 +7,12 @@ import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
 import android.os.Build
 import androidx.core.content.ContextCompat.getDrawable
-
+/*
 fun getStringResourceByName(context: Context, aString: String?): String {
     val packageName = context.packageName
     val resId = context.resources.getIdentifier(aString, "string", packageName)
     return context.getString(resId)
-}
+}*/
 
 fun loadImage(context: Context, id: Int): Bitmap? {
 

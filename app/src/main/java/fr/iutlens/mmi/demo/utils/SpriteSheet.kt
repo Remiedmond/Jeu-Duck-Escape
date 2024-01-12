@@ -58,7 +58,6 @@ class SpriteSheet(val bitmap: Bitmap, val sizeX: Int, val sizeY: Int) {
 
     companion object {
         private val map =  HashMap<Int, SpriteSheet>()
-        private val paint = Paint().apply { isAntiAlias = true }
 
         fun load(id: Int, sizeX: Int, sizeY: Int, context: Context) {
             loadImage(context, id)?.let {

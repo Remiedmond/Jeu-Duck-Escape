@@ -36,7 +36,7 @@ fun makeGameC(): Game {
                    "6789A" +
                    "BCDEF" +
                    "GHIJK")
-    val tileMap = SpriteSheet[R.drawable.decor]?.tiledArea(map) !!
+    val tileMap = R.drawable.decor.tiledArea(map)
 
     val list = mutableSpriteListOf() // Notre liste de sprites
     repeat(7){ // On crée plusieurs sprites aléatoires

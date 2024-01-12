@@ -35,7 +35,7 @@ fun makeGameA(): Game {
                    "'_HTJ" +
                    "|.() " +
                    "L#[] ")
-    val tileMap = R.drawable.decor.tiledArea(map) !!
+    val tileMap = R.drawable.decor.tiledArea(map)
     val sprite = BasicSprite(R.drawable.perso,3.5f*tileMap.w,2f*tileMap.h)
     return Game(background = tileMap,
         spriteList = spriteListOf(sprite),

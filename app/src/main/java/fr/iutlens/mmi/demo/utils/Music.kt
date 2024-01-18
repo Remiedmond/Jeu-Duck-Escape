@@ -6,8 +6,10 @@ import android.media.MediaPlayer
 import android.media.SoundPool
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 
@@ -71,19 +73,27 @@ object Music {
         soundMap[id]?.let { soundId -> soundPool.play(soundId,leftVolume,rightVolume,priority, loop, rate) }
     }
 
+
     @Composable
     operator fun invoke(id: Int){
         val context = LocalContext.current
-        val musicPlayer = MediaPlayer.create(context, id)
-        musicPlayer.setAudioAttributes(
-            AudioAttributes.Builder()
-                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                .setUsage(AudioAttributes.USAGE_GAME).build()
-        )
+        val musicPlayer by remember(id to mute) {
+            derivedStateOf {
+                MediaPlayer.create(context, id).apply {
+                    setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                            .setUsage(AudioAttributes.USAGE_GAME).build()
+                    )
+                }
+            }
+        }
 
-        if (!mute) DisposableEffect(Unit) {
-            musicPlayer.isLooping = true
-            musicPlayer.start()
+        if (!mute) DisposableEffect(id) {
+            musicPlayer.apply {
+                isLooping = true
+                start()
+            }
 
             onDispose {
                 musicPlayer.stop()

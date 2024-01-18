@@ -11,10 +11,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 
+/**
+ * Music permet de jouer de la musique ou des sons pendant le jeu
+ *
+ */
 object Music {
+
+    /**
+     * mute permet d'activer ou désactiver le son joué par l'application
+     */
     var mute by mutableStateOf(true)
 
-
+    /**
+     * Sound pool gère les bruitages (jusqu'à 10 en simultané ici)
+     */
     private val soundPool = SoundPool.Builder()
         .setMaxStreams(10)
         .setAudioAttributes(
@@ -23,12 +33,33 @@ object Music {
             .setUsage(AudioAttributes.USAGE_GAME).build()
         ).build()
 
-
+    /**
+     * Sound map est un tableau associatif permettant de faire la correspondance
+     * entre les id des ressources (R.raw.jungle par exemple) et les
+     * id utilisés par soundPool
+     */
     private val soundMap = mutableMapOf<Int,Int>()
 
+    /**
+     * Load sound charge un fichier son (.ogg) pour être joué ensuite à la demande
+     *
+     * @param context
+     * @param id
+     */
     fun loadSound(context: Context, id: Int){
         soundMap.getOrPut(id) { soundPool.load(context,id,1) }
     }
+
+    /**
+     * Play sound joue un son précédemment chargé (ne fait rien sinon)
+     *
+     * @param id
+     * @param leftVolume
+     * @param rightVolume
+     * @param priority
+     * @param loop
+     * @param rate
+     */
     fun playSound(id: Int,
                   leftVolume: Float = 1f,
                   rightVolume: Float = 1f,
@@ -63,4 +94,9 @@ object Music {
     }
 }
 
+/**
+ * Load sound charge un fichier son afin de l jouer plus tard
+ *
+ * @param id
+ */
 fun Context.loadSound(id: Int) = Music.loadSound(this, id)

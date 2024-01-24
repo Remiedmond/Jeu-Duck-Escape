@@ -1,11 +1,16 @@
 package fr.iutlens.mmi.demo
 
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import fr.iutlens.mmi.demo.game.Game
 import fr.iutlens.mmi.demo.ui.theme.MyApplicationTheme
 import fr.iutlens.mmi.demo.game.sprite.BasicSprite
@@ -41,16 +46,11 @@ fun makeGameA(): Game {
     return Game(background = tileMap,
         spriteList = spriteListOf(sprite),
         transform = FocusTransform(tileMap,sprite,10)
-    ){ (x,y)->
-        val dx = x-sprite.x
-        val dy = y-sprite.y
-
-        if (abs(dx)>abs(dy)){
-            sprite.x += if (dx>0) tileMap.w else -tileMap.w
-        } else {
-            sprite.y += if (dy>0) tileMap.h else -tileMap.h
+    ).apply {
+        padAction = {(dx,dy) ->
+            sprite.x+= dx*tileMap.w
+            sprite.y+= dy*tileMap.h
         }
-        Music.playSound(R.raw.message)
     }
 }
 
@@ -58,10 +58,22 @@ fun makeGameA(): Game {
 @Preview(showBackground = true)
 @Composable
 fun GameAPreview() {
-    LocalContext.current.loadSpritesheet(R.drawable.decor, 5, 4)
+    LocalContext.current.loadSpritesheet(R.drawable.decor, 5, 4,1)
     LocalContext.current.loadSpritesheet(R.drawable.perso, 3, 1)
     val game = makeGameA()
-    MyApplicationTheme {
-        game.View(modifier = Modifier.fillMaxSize())
+    Box(Modifier.fillMaxSize()){
+        game.View(modifier = androidx.compose.ui.Modifier
+            .fillMaxSize()
+            .background(androidx.compose.ui.graphics.Color.Black))
+        game.padAction?.let { action ->
+            fr.iutlens.mmi.demo.Pad(
+                androidx.compose.ui.Modifier
+                    .size(200.dp)
+                    .align(androidx.compose.ui.Alignment.BottomStart)
+                    .padding(16.dp),
+                action = action,
+                key = game
+            )
+        }
     }
 }

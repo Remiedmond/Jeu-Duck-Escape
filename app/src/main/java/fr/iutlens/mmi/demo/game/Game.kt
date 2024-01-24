@@ -38,6 +38,7 @@ class Game(val background : Sprite,
            var onDragMove:  ((Offset) -> Unit)? = null,
            var onTap: ((Offset)-> Unit)? = null
         ) {
+    var padAction: ((Offset) -> Unit)? = null
     val timeSource = TimeSource.Monotonic
 
     /**

@@ -17,16 +17,19 @@ import java.util.HashMap
  * @property sizeY nombre de lignes
  * @constructor Create empty Sprite sheet
  */
-class SpriteSheet(val bitmap: Bitmap, val sizeX: Int, val sizeY: Int) {
+class SpriteSheet(val bitmap: Bitmap, val sizeX: Int, val sizeY: Int, val padding: Int) {
+
+    private val _rawSpriteWidth = bitmap.width/sizeX
+    private val _rawSpriteHeight = bitmap.height/sizeY
     /**
      * SpriteWidth : largeur d'un sprite
      */
-    val spriteWidth = bitmap.width/sizeX
+    val spriteWidth = _rawSpriteWidth-padding*2
 
     /**
      * SpriteHeight : hauteur d'u sprite
      */
-    val spriteHeight = bitmap.height/sizeY
+    val spriteHeight = _rawSpriteHeight-padding*2
 
     /**
      * sprite : tableau des sprites
@@ -34,7 +37,10 @@ class SpriteSheet(val bitmap: Bitmap, val sizeX: Int, val sizeY: Int) {
     private val sprite: Array<Bitmap?> = Array(sizeX * sizeY) {
         val i = it % sizeX
         val j = it / sizeX
-        createCroppedBitmap(bitmap, i * spriteWidth, j * spriteHeight, spriteWidth, spriteHeight)
+        createCroppedBitmap(bitmap,
+            i * _rawSpriteWidth+padding,
+            j * _rawSpriteHeight+padding,
+            spriteWidth, spriteHeight)
     }
 
     /**
@@ -59,9 +65,9 @@ class SpriteSheet(val bitmap: Bitmap, val sizeX: Int, val sizeY: Int) {
     companion object {
         private val map =  HashMap<Int, SpriteSheet>()
 
-        fun load(id: Int, sizeX: Int, sizeY: Int, context: Context) {
+        fun load(id: Int, sizeX: Int, sizeY: Int, padding : Int , context: Context) {
             loadImage(context, id)?.let {
-                map[id] = SpriteSheet(it, sizeX, sizeY)
+                map[id] = SpriteSheet(it, sizeX, sizeY,padding)
             } ?: throw NoSuchElementException("Image resource not fount (id=$id)")
         }
 
@@ -77,6 +83,7 @@ class SpriteSheet(val bitmap: Bitmap, val sizeX: Int, val sizeY: Int) {
  * @param id identifiant de la ressource image
  * @param sizeX nombre de colonnes
  * @param sizeY nombre de lignes
+ * @param padding nombre de pixels à ignorer sur chaque bord de sprite
  */
-fun Context.loadSpritesheet(id: Int, sizeX: Int, sizeY: Int) =
-    SpriteSheet.load(id, sizeX, sizeY, this)
+fun Context.loadSpritesheet(id: Int, sizeX: Int, sizeY: Int, padding: Int = 0) =
+    SpriteSheet.load(id, sizeX, sizeY, padding,this)

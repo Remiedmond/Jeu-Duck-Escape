@@ -50,6 +50,7 @@ fun makeGameA(): Game {
         padAction = {(dx,dy) ->
             sprite.x+= dx*tileMap.w
             sprite.y+= dy*tileMap.h
+            invalidate()
         }
     }
 }
@@ -71,8 +72,7 @@ fun GameAPreview() {
                     .size(200.dp)
                     .align(androidx.compose.ui.Alignment.BottomStart)
                     .padding(16.dp),
-                action = action,
-                key = game
+                action = action
             )
         }
     }

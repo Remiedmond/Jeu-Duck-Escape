@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
+import fr.iutlens.mmi.demo.JoystickPosition
 import fr.iutlens.mmi.demo.game.sprite.Sprite
 import fr.iutlens.mmi.demo.game.sprite.SpriteList
 import fr.iutlens.mmi.demo.game.transform.CameraTransform
@@ -39,6 +40,8 @@ class Game(val background : Sprite,
            var onTap: ((Offset)-> Unit)? = null
         ) {
     var padAction: ((Offset) -> Unit)? = null
+    var joystickPosition: JoystickPosition? = null
+
     val timeSource = TimeSource.Monotonic
 
     /**
@@ -78,19 +81,27 @@ class Game(val background : Sprite,
      */
     @Composable
     fun View(modifier: Modifier) {
+        var m = modifier
+        onTap?.let { _onTap ->
+            m = m.pointerInput(key1 = _onTap) {
+                detectTapGestures {
+                    _onTap(transform.getPoint(it))
+                    invalidate()
+                }
+            }
+        }
+        if (onDragMove!= null) {
+            m = m.pointerInput(key1 = onDragStart to onDragMove){
+                detectDragGestures(onDragStart = {
+                    onDragStart?.invoke(transform.getPoint(it))
+                }) { change, dragAmount ->
+                    onDragMove?.invoke(transform.getPoint(change.position))
+                }
+            }
+        }
 
         // gestion des évènements
-        Canvas(modifier = modifier.pointerInput(key1 = this) {
-            if (onTap!= null) detectTapGestures {
-                onTap?.invoke(transform.getPoint(it))
-                invalidate()
-            }
-            if (onDragMove!= null) detectDragGestures(onDragStart = {
-                onDragStart?.invoke(transform.getPoint(it))
-            }) { change, dragAmount ->
-                onDragMove?.invoke(transform.getPoint(change.position))
-            }
-        }) {
+        Canvas(modifier = m) {
             // Dessin proprement dit. On précise la transformation à appliquer avant
             this.withTransform({ transform(transform.getMatrix(size)) }) {
                 background.paint(this, elapsed)

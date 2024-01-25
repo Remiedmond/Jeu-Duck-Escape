@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 
 @Composable
-fun Pad(modifier: Modifier, image: Int = R.drawable.pad, key : Any= Unit, action: (Offset) -> Unit){
+fun Pad(modifier: Modifier, image: Int = R.drawable.pad, action: (Offset) -> Unit){
 
     fun getDirection(p: Float): Float{
         if (p<-0.1) return -1f
@@ -24,7 +24,7 @@ fun Pad(modifier: Modifier, image: Int = R.drawable.pad, key : Any= Unit, action
     }
 
     Image( painterResource(id = image), null,modifier = modifier.aspectRatio(1f)
-        .pointerInput(key1 = key){
+        .pointerInput(key1 = action){
             val (sizeX,sizeY) = size
             detectTapGestures {(x,y)->
               //  println("$x, $y")

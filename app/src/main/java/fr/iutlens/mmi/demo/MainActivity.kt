@@ -51,12 +51,19 @@ class MainActivity : ComponentActivity() {
                         .fillMaxSize()
                         .background(Color.Black))
                     game.padAction?.let { action ->
-                        Pad(Modifier
+                        Pad(
+                            Modifier
+                                .size(200.dp)
+                                .align(Alignment.BottomStart)
+                                .padding(16.dp),
+                            action = action)
+                    }
+                    if (game == gameC){
+                        Joystick(modifier = Modifier
                             .size(200.dp)
                             .align(Alignment.BottomStart)
                             .padding(16.dp),
-                            action = action,
-                            key=game)
+                            ) { game.joystickPosition = it }
                     }
                 }
                 Row( horizontalArrangement = Arrangement.SpaceBetween){

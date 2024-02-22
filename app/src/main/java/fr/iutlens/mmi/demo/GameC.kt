@@ -58,8 +58,8 @@ fun makeGameC(): Game {
     game.update = {
         it.joystickPosition?.let {
             if (!it.isCentered){
-                sprite.x += it.x*tileMap.w/2
-                sprite.y += it.y*tileMap.h/2
+                sprite.x += it.x*tileMap.w/4
+                sprite.y += it.y*tileMap.h/4
             }
         }
         it.invalidate()

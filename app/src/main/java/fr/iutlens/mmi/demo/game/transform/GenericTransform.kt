@@ -1,0 +1,75 @@
+package fr.iutlens.mmi.demo.game.transform
+
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Matrix
+
+import fr.iutlens.mmi.demo.game.sprite.Sprite
+import fr.iutlens.mmi.demo.game.sprite.TiledArea
+import kotlin.math.max
+import kotlin.math.min
+
+
+interface Constraint {
+    fun maxScaleH(length: Float): Float
+    fun maxScaleV(length: Float): Float
+    fun offsetH(length: Float): Float
+    fun offsetV(length: Float): Float
+
+
+    class Fill(var sprite: Sprite) : Constraint {
+        override fun maxScaleH(length: Float) = length/sprite.boundingBox.width()
+        override fun offsetH(length: Float) = -sprite.boundingBox.centerX()
+
+        override fun maxScaleV(length: Float) = length/ sprite.boundingBox.height()
+        override fun offsetV(length: Float) = -sprite.boundingBox.centerY()
+    }
+
+    class Focus(val tiledArea: TiledArea, var sprite: Sprite, var minTiles: Int) : Constraint {
+        override fun maxScaleH(length: Float) = length / tiledArea.w / minTiles
+        override fun offsetH(length: Float) = -sprite.boundingBox.centerX()
+
+        override fun maxScaleV(length: Float) = length / tiledArea.h / minTiles
+        override fun offsetV(length: Float) = -sprite.boundingBox.centerY()
+    }
+
+    class Center(var sprite: Sprite) : Constraint {
+        override fun maxScaleH(length: Float) = 0f
+        override fun offsetH(length: Float) = -sprite.boundingBox.centerX()
+        override fun maxScaleV(length: Float) = 0f
+        override fun offsetV(length: Float) = -sprite.boundingBox.centerY()
+    }
+}
+
+class GenericTransform( var hConstraint: Constraint, var vConstraint: Constraint = hConstraint) :
+    CameraTransform {
+
+    private val transform = Matrix()
+    private val reverse = Matrix()
+
+    override fun getPoint(offset: Offset) = reverse.map(offset)
+
+    override fun getMatrix(size: Size): Matrix {
+
+        val hs = hConstraint.maxScaleH(size.width)
+        val vs = vConstraint.maxScaleV(size.height)
+        val scale = when{
+            hs==0f -> vs
+            vs==0f -> hs
+            else -> min(hs,vs )
+        }
+
+
+        transform.reset()
+        transform.translate(size.width/2, size.height/2)
+        transform.scale(scale, scale)
+        transform.translate(hConstraint.offsetH(size.width), vConstraint.offsetV(size.height))
+
+        reverse.setFrom(transform)
+        reverse.invert()
+
+        return  transform
+    }
+
+}

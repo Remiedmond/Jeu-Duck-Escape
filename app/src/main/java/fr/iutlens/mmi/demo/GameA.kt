@@ -12,15 +12,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fr.iutlens.mmi.demo.game.Game
-import fr.iutlens.mmi.demo.ui.theme.MyApplicationTheme
 import fr.iutlens.mmi.demo.game.sprite.BasicSprite
 import fr.iutlens.mmi.demo.game.sprite.spriteListOf
 import fr.iutlens.mmi.demo.game.sprite.tiledArea
 import fr.iutlens.mmi.demo.game.sprite.toMutableTileMap
-import fr.iutlens.mmi.demo.game.transform.FocusTransform
-import fr.iutlens.mmi.demo.utils.Music
+import fr.iutlens.mmi.demo.game.transform.Constraint
+import fr.iutlens.mmi.demo.game.transform.GenericTransform
 import fr.iutlens.mmi.demo.utils.loadSpritesheet
-import kotlin.math.abs
 
 fun makeGameA(): Game {
     val map = """
@@ -45,7 +43,10 @@ fun makeGameA(): Game {
     val sprite = BasicSprite(R.drawable.perso,3.5f*tileMap.w,2f*tileMap.h)
     return Game(background = tileMap,
         spriteList = spriteListOf(sprite),
-        transform = FocusTransform(tileMap,sprite,10)
+        transform = GenericTransform(
+            Constraint.Center(sprite), // sprite est centré (horizontalement)
+            Constraint.Fill(tileMap) // tileMap remplit le composant (verticalement)
+        )
     ).apply {
         padAction = {(dx,dy) ->
             sprite.x+= dx*tileMap.w

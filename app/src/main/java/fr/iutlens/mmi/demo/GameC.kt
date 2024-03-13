@@ -22,8 +22,10 @@ import fr.iutlens.mmi.demo.game.sprite.spriteListOf
 import fr.iutlens.mmi.demo.game.sprite.tiledArea
 import fr.iutlens.mmi.demo.game.sprite.toMutableTileMap
 import fr.iutlens.mmi.demo.game.sprite.toSprite
+import fr.iutlens.mmi.demo.game.transform.Constraint
 import fr.iutlens.mmi.demo.game.transform.FitTransform
 import fr.iutlens.mmi.demo.game.transform.FocusTransform
+import fr.iutlens.mmi.demo.game.transform.GenericTransform
 import fr.iutlens.mmi.demo.utils.Music
 import fr.iutlens.mmi.demo.utils.SpriteSheet
 import fr.iutlens.mmi.demo.utils.loadSpritesheet
@@ -51,7 +53,9 @@ fun makeGameC(): Game {
     val sprite = BasicSprite(R.drawable.perso,3.5f*tileMap.w,2f*tileMap.h)
     val game = Game(background = tileMap,
         spriteList = spriteListOf(sprite),
-        transform = FocusTransform(tileMap,sprite,10)
+        transform = GenericTransform(
+            Constraint.Focus(tileMap,sprite,10)
+        )
     )
 
     game.animationDelayMs = 20

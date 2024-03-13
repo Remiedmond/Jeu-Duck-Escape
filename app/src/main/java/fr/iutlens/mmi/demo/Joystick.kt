@@ -14,9 +14,9 @@ import kotlin.math.atan2
 import kotlin.math.sqrt
 
 class JoystickPosition(offset: Offset, size: IntSize){
-    val x by lazy{(2*(offset.x / size.width-0.5f)).coerceIn(-1f..1f)}
-    val y by lazy{(2*(offset.y / size.height-0.5f)).coerceIn(-1f..1f)}
-    val norm  by lazy{sqrt(x*x.toDouble()+y*y.toDouble())}
+    val x by lazy{(2*offset.x / size.width - 1f).coerceIn(-1f..1f)}
+    val y by lazy{(2*offset.y / size.height - 1f).coerceIn(-1f..1f)}
+    val norm  by lazy{sqrt(x*x.toDouble() + y*y.toDouble())}
     val angle by lazy{atan2(y.toDouble(),x.toDouble())}
     val isCentered by lazy { x == 0f && y == 0f }
 

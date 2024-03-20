@@ -45,8 +45,9 @@ fun makeGameA(): Game {
         spriteList = spriteListOf(sprite),
         transform = GenericTransform(
             Constraint.Center(sprite), // sprite est centré (horizontalement)
-            Constraint.Fill(tileMap) // tileMap remplit le composant (verticalement)
-        )
+            Constraint.Focus(tileMap,sprite,8), // tileMap remplit le composant (verticalement)
+            tileMap
+            )
     ).apply {
         padAction = {(dx,dy) ->
             sprite.x+= dx*tileMap.w

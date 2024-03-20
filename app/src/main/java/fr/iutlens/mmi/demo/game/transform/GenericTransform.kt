@@ -42,7 +42,9 @@ interface Constraint {
     }
 }
 
-class GenericTransform( var hConstraint: Constraint, var vConstraint: Constraint = hConstraint) :
+class GenericTransform( var hConstraint: Constraint,
+                        var vConstraint: Constraint = hConstraint,
+                        var keepInside: Sprite? = null) :
     CameraTransform {
 
     private val transform = Matrix()
@@ -54,18 +56,28 @@ class GenericTransform( var hConstraint: Constraint, var vConstraint: Constraint
 
         val hs = hConstraint.maxScaleH(size.width)
         val vs = vConstraint.maxScaleV(size.height)
-        val scale = when{
+        var scale = when{
             hs==0f -> vs
             vs==0f -> hs
             else -> min(hs,vs )
+        }
+
+        var hOffset = hConstraint.offsetH(size.width)
+        var vOffset = vConstraint.offsetV(size.height)
+
+        keepInside?.boundingBox?.let {
+            scale = scale.coerceAtLeast(size.width/it.width())
+                        .coerceAtLeast(size.height/it.height())
+            hOffset = hOffset.coerceIn(-it.right + size.width/scale/2 .. -it.left - size.width/scale/2)
+            vOffset = vOffset.coerceIn(-it.bottom + size.height/scale/2 .. -it.top - size.height/scale/2)
+
         }
 
 
         transform.reset()
         transform.translate(size.width/2, size.height/2)
         transform.scale(scale, scale)
-        transform.translate(hConstraint.offsetH(size.width), vConstraint.offsetV(size.height))
-
+        transform.translate(hOffset, vOffset)
         reverse.setFrom(transform)
         reverse.invert()
 

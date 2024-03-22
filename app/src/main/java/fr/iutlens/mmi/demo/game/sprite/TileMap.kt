@@ -1,5 +1,7 @@
 package fr.iutlens.mmi.demo.game.sprite
 
+import kotlin.math.max
+
 
 /**
  * TileMap représente un tableau à deux dimensions d'entiers
@@ -28,12 +30,12 @@ operator fun TileMap.contains(coord: Pair<Int,Int>) = coord.first in 0..<sizeX &
  *
  * @param from TileMap copiée dans ArrayTileMap
  */
-class ArrayTileMap(from : TileMap) : TileMap {
-    override val sizeX = from.sizeX
-    override val sizeY = from.sizeY
+class ArrayTileMap(from : TileMap, newSizeX:Int = from.sizeX, newSizeY:Int = from.sizeY, default:Int = 0) : TileMap {
+    override val sizeX = newSizeX
+    override val sizeY = newSizeY
     val data = IntArray(sizeX*sizeY){
         val (x,y) = indexToCoord(it)
-        from[x,y]
+        if (x < from.sizeX && y< from.sizeY) from[x,y] else default
     }
     override fun get(x: Int, y: Int): Int = data[coordToIndex(x,y)]
 
@@ -84,4 +86,15 @@ fun TileMap.transpose() = object : TileMap {
     override fun get(x: Int, y: Int) = this@transpose[y,x]
     override val sizeX = this@transpose.sizeY
     override val sizeY = this@transpose.sizeX
+}
+
+
+fun TileMap.compose(dx: Int, dy: Int, other: TileMap, default: Int = 0) : ArrayTileMap {
+    val newX = max(other.sizeX+dx,sizeX)
+    val newY = max(other.sizeY+dy,sizeY)
+    val result = if (this is ArrayTileMap &&  sizeX==newX && sizeY== newY) this else ArrayTileMap(this,newX,newY,default)
+    for (i in 0 ..< other.sizeX)
+        for(j in 0 ..< other.sizeY)
+            result[i+dx,j+dy] = other[i,j]
+    return result
 }

@@ -51,6 +51,7 @@ fun makeGameA(): Game {
             sprite.y += if (dy>0) tileMap.h else -tileMap.h
         }
         Music.playSound(R.raw.message)
+        invalidate()
     }
 }
 

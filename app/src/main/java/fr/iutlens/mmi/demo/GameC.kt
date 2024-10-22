@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import fr.iutlens.mmi.demo.game.Game
+import fr.iutlens.mmi.demo.game.sprite.BasicSprite
 import fr.iutlens.mmi.demo.ui.theme.MyApplicationTheme
 import fr.iutlens.mmi.demo.game.sprite.get
 import fr.iutlens.mmi.demo.game.sprite.mutableSpriteListOf
@@ -38,7 +39,7 @@ fun makeGameC(): Game {
                    "GHIJK")
     val tileMap = R.drawable.decor.tiledArea(map)
 
-    val list = mutableSpriteListOf() // Notre liste de sprites
+    val list = mutableSpriteListOf<BasicSprite>() // Notre liste de sprites
     repeat(7){ // On crée plusieurs sprites aléatoires
         list.add(
             R.drawable.perso.toSprite(
@@ -59,14 +60,16 @@ fun makeGameC(): Game {
         if (target != null) {
             list.remove(target)
             Music.playSound(R.raw.message)
+            invalidate()
         }
     }
 
-    game.animationDelayMs = 20
+
     game.update ={
         it.spriteList.update()
         it.invalidate()
     }
+    game.animationDelayMs = 20
 
     return game
 }

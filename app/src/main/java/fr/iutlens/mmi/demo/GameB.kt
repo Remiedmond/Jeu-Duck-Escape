@@ -38,7 +38,7 @@ fun makeGameB(): Game {
                 "GHIJK")
     val tileMap = R.drawable.decor.tiledArea(map)
    // val sprite = BasicSprite(R.drawable.car,3.5f*tileMap.w,2.5f*tileMap.h)
-    val list = mutableSpriteListOf() // Notre liste de sprites
+    val list = mutableSpriteListOf<BasicSprite>() // Notre liste de sprites
     repeat(7){ // On crée plusieurs sprites aléatoires
         list.add(
             BasicSprite(

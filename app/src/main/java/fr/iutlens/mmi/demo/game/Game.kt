@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
+import fr.iutlens.mmi.demo.JoystickPosition
 import fr.iutlens.mmi.demo.game.sprite.Sprite
 import fr.iutlens.mmi.demo.game.sprite.SpriteList
 import fr.iutlens.mmi.demo.game.transform.CameraTransform
@@ -38,6 +39,9 @@ class Game(val background : Sprite,
            var onDragMove:  (Game.(Offset) -> Unit)? = null,
            var onTap: (Game.(Offset)-> Unit)? = null
         ) {
+    var padAction: ((Offset) -> Unit)? = null
+    var joystickPosition: JoystickPosition? = null
+
     val timeSource = TimeSource.Monotonic
 
     /**
@@ -95,7 +99,6 @@ class Game(val background : Sprite,
                 }
             }
         }
-
 
         // gestion des évènements
         Canvas(modifier = m) {

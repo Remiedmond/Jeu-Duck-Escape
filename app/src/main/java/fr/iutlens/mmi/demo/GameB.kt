@@ -14,7 +14,9 @@ import fr.iutlens.mmi.demo.game.sprite.get
 import fr.iutlens.mmi.demo.game.sprite.mutableSpriteListOf
 import fr.iutlens.mmi.demo.game.sprite.tiledArea
 import fr.iutlens.mmi.demo.game.sprite.toMutableTileMap
+import fr.iutlens.mmi.demo.game.transform.Constraint
 import fr.iutlens.mmi.demo.game.transform.FitTransform
+import fr.iutlens.mmi.demo.game.transform.GenericTransform
 import fr.iutlens.mmi.demo.utils.SpriteSheet
 import fr.iutlens.mmi.demo.utils.loadSpritesheet
 
@@ -52,7 +54,9 @@ fun makeGameB(): Game {
 
     val game = Game(background = tileMap,
         spriteList = list,
-        transform = FitTransform(tileMap)
+        transform = GenericTransform(
+            Constraint.Fill(tileMap)
+        )
     )
 
     var current : Sprite? = null

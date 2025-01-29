@@ -33,11 +33,11 @@ import kotlin.time.TimeSource
  * Il est possible de préciser en plus les interactions (onDrag/onTap)
  */
 class Game(val background : Sprite,
-           val spriteList : SpriteList,
+           val spriteList : SpriteList<*>,
            val transform: CameraTransform,
-           var onDragStart: ((Offset) -> Unit)? = null,
-           var onDragMove:  ((Offset) -> Unit)? = null,
-           var onTap: ((Offset)-> Unit)? = null
+           var onDragStart: (Game.(Offset) -> Unit)? = null,
+           var onDragMove:  (Game.(Offset) -> Unit)? = null,
+           var onTap: (Game.(Offset)-> Unit)? = null
         ) {
     var padAction: ((Offset) -> Unit)? = null
     var joystickPosition: JoystickPosition? = null
@@ -93,9 +93,9 @@ class Game(val background : Sprite,
         if (onDragMove!= null) {
             m = m.pointerInput(key1 = onDragStart to onDragMove){
                 detectDragGestures(onDragStart = {
-                    onDragStart?.invoke(transform.getPoint(it))
+                    onDragStart?.invoke(this@Game,transform.getPoint(it))
                 }) { change, dragAmount ->
-                    onDragMove?.invoke(transform.getPoint(change.position))
+                    onDragMove?.invoke(this@Game,transform.getPoint(change.position))
                 }
             }
         }
@@ -103,7 +103,7 @@ class Game(val background : Sprite,
         // gestion des évènements
         Canvas(modifier = m) {
             // Dessin proprement dit. On précise la transformation à appliquer avant
-            this.withTransform({ transform(transform.getMatrix(size)) }) {
+            this@Canvas.withTransform({ transform(transform.getMatrix(size)) }) {
                 background.paint(this, elapsed)
                 spriteList.paint(this, elapsed)
             }

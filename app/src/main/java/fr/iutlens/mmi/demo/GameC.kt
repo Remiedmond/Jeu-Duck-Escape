@@ -50,6 +50,7 @@ fun makeGameC(): Game {
                 "|.() " +
                 "L#[] ")
     val tileMap = R.drawable.decor.tiledArea(map)
+
     val sprite = BasicSprite(R.drawable.perso,3.5f*tileMap.w,2f*tileMap.h)
     val game = Game(background = tileMap,
         spriteList = spriteListOf(sprite),
@@ -59,15 +60,16 @@ fun makeGameC(): Game {
     )
 
     game.animationDelayMs = 20
-    game.update = {
-        it.joystickPosition?.let {
-            if (!it.isCentered){
-                sprite.x += it.x*tileMap.w/4
-                sprite.y += it.y*tileMap.h/4
+    game.update = { it ->
+        it.joystickPosition?.let { position ->
+            if (!position.isCentered){
+                sprite.x += position.x*tileMap.w/4
+                sprite.y += position.y*tileMap.h/4
             }
         }
         it.invalidate()
     }
+    game.animationDelayMs = 20
 
     return game
 }

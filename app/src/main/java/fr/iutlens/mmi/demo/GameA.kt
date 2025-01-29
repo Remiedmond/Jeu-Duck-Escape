@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
@@ -58,6 +59,8 @@ fun makeGameA(): Game {
             sprite.y+= dy*tileMap.h
             invalidate()
         }
+        Music.playSound(R.raw.message)
+        invalidate()
     }
 }
 
@@ -72,14 +75,13 @@ fun GameAPreview() {
         game.View(modifier = androidx.compose.ui.Modifier
             .fillMaxSize()
             .background(androidx.compose.ui.graphics.Color.Black))
-        game.padAction?.let { action ->
-            fr.iutlens.mmi.demo.Pad(
-                androidx.compose.ui.Modifier
-                    .size(200.dp)
-                    .align(androidx.compose.ui.Alignment.BottomStart)
-                    .padding(16.dp),
-                action = action
-            )
-        }
+        val action = game.padAction ?: return@Box
+        Pad(
+            Modifier
+                .size(200.dp)
+                .align(Alignment.BottomStart)
+                .padding(16.dp),
+            action = action
+        )
     }
 }

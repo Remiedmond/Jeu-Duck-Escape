@@ -27,13 +27,15 @@ object Music {
     /**
      * Sound pool gère les bruitages (jusqu'à 10 en simultané ici)
      */
-    private val soundPool = SoundPool.Builder()
-        .setMaxStreams(10)
-        .setAudioAttributes(
-            AudioAttributes.Builder()
-            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-            .setUsage(AudioAttributes.USAGE_GAME).build()
-        ).build()
+    private val soundPool  by lazy {
+        SoundPool.Builder()
+            .setMaxStreams(10)
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .setUsage(AudioAttributes.USAGE_GAME).build()
+            ).build()
+    }
 
     /**
      * Sound map est un tableau associatif permettant de faire la correspondance

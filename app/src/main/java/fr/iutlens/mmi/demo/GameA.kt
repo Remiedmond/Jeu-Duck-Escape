@@ -19,6 +19,7 @@ import fr.iutlens.mmi.demo.game.sprite.tiledArea
 import fr.iutlens.mmi.demo.game.sprite.toMutableTileMap
 import fr.iutlens.mmi.demo.game.transform.Constraint
 import fr.iutlens.mmi.demo.game.transform.GenericTransform
+import fr.iutlens.mmi.demo.utils.Music
 import fr.iutlens.mmi.demo.utils.loadSpritesheet
 
 fun makeGameA(): Game {
@@ -48,7 +49,7 @@ fun makeGameA(): Game {
         spriteList = spriteListOf(sprite),
         transform = GenericTransform(
             Constraint.Center(sprite), // sprite est centré (horizontalement)
-            Constraint.Focus(tileMap,sprite,8), // sprite est centré (verticalement), et on affiche au moins 8 cases
+            Constraint.Focus(tileMap,sprite,12), // sprite est centré (verticalement), et on affiche au moins 8 cases
             tileMap // La vue reste dans tileMap (on ne déborde pas, donc pas de bord noir)
             )
     ).apply {

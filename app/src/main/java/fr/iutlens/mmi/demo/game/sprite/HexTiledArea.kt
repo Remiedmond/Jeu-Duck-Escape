@@ -1,0 +1,83 @@
+package fr.iutlens.mmi.demo.game.sprite
+
+import android.graphics.RectF
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import fr.iutlens.mmi.demo.utils.SpriteSheet
+
+/**
+ * Une tiled area représente une grille de sprite définie à partir d'une feuille de sprite
+ * et d'un tableau à deux dimensions (data) de numéros de sprite. Dans chaque case de la grille, le
+ * sprite avec le numéro indiqué est dessiné.
+ * Un objet de la classe TiledArea peut être utilisé comme un Sprite (on peut donc le dessiner)
+ * et comme une TileMap (on peut accéder au contenu de chaque case, aux dimensions etc...)
+ *
+ *
+ *
+ *
+ * @property sprite feuille de sprite
+ * @property data indices dans la feuille
+ * @constructor Crée une grille de sprite à partir de la feuille de sprite (spriteSheet) et d'un
+ * tableau des numéros de sprites (data)
+ */
+class HexTiledArea(private val sprite: SpriteSheet, private val data: TileMap) : Sprite, TileMap by data {
+    /**
+     * W largeur d'une case, en pixels
+     */
+    val w  = sprite.spriteWidth-1
+
+    /**
+     * H hauteur d'une case, en pixels
+     */
+    val h  = sprite.spriteHeight-1
+
+    fun getCoordXY(i :Int, j : Int) : Pair<Float,Float>{
+        val x = (if ((j%2)==1) i+0.5f else i.toFloat())*w
+        val y = j*0.75f*h
+        return x to y
+    }
+
+    fun getCoordIJ(x : Float, y : Float) : Pair<Int,Int>{
+        val a = (2*x) / w
+        val b = (4*y) / h
+        val aInt = a.toInt()
+        val bInt = b.toInt()
+        var j = bInt /3
+        var i = (aInt -j%2) /2
+        if (bInt%3 == 0){
+            val d = if (aInt%2 == j%2) 1-a+aInt else a-aInt
+            if (b-bInt <d){
+                i += (1-aInt%2)*(j%2) - (1-aInt%2)*(1-j%2)
+                j--
+            }
+        }
+        return i to j
+    }
+
+    override fun paint(drawScope: DrawScope, elapsed: Long) {
+        for (j in 0 until sizeY) {
+            for (i in 0 until sizeX) {
+                val (x,y) = getCoordXY(i,j)
+                sprite.paint(drawScope, data[i, j], x,y)
+            }
+        }
+    }
+
+    override val boundingBox = RectF(0f,0f,((sizeX*2+1)*w)/2f,((sizeY*3+1)*h)/4f)
+
+    override fun update() {
+    }
+}
+
+/**
+ * Retourne une TiledArea construite sur la feuille de sprite et un tableau
+ *
+ * @param data
+ */
+fun SpriteSheet.hexTiledArea(data: TileMap) = HexTiledArea(this,data)
+
+/**
+ * Retourne une TiledArea construite sur la feuille de sprite et le tableau
+ *
+ * @param data
+ */
+fun Int.hexTiledArea(data: TileMap) = SpriteSheet[this]!!.hexTiledArea(data)

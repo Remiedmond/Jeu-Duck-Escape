@@ -24,14 +24,14 @@ import fr.iutlens.mmi.demo.utils.loadSpritesheet
 
 fun makeGameB(): Game {
     val map = """
-        ......o.oo..
-        ....o.oooooo
-        .o...o..oooo
-        ..o...oooooo
-        ......oooooo
-        ......oooooo
-        ......oooooo
-        ......oooooo
+        ......o
+        ....o.o
+        .o...o.
+        ..o...o
+        ......o
+        ......o
+        ......o
+        ......o
         """.trimIndent().toMutableTileMap("o.")
     val tileMap = R.drawable.hex.hexTiledArea(map)
    // val sprite = BasicSprite(R.drawable.car,3.5f*tileMap.w,2.5f*tileMap.h)

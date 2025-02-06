@@ -24,7 +24,7 @@ import fr.iutlens.mmi.demo.utils.loadSpritesheet
 
 fun makeGameB(): Game {
     val map = """
-        ......o.oooo
+        ......o.oo..
         ....o.oooooo
         .o...o..oooo
         ..o...oooooo

@@ -66,7 +66,12 @@ fun makeGameB(): Game {
 }
 
 
-@Preview(showBackground = true)
+
+@Preview(
+    showBackground = true,
+    widthDp = 800,
+    heightDp = 400
+)
 @Composable
 fun GameBPreview() {
     LocalContext.current.loadSpritesheet(R.drawable.hex, 2, 1)

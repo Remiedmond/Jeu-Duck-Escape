@@ -38,7 +38,7 @@ class Game(val background : Sprite,
            var onDragStart: (Game.(Offset) -> Unit)? = null,
            var onDragMove:  (Game.(Offset) -> Unit)? = null,
            var onTap: (Game.(Offset)-> Unit)? = null
-        ) {
+) {
     var padAction: ((Offset) -> Unit)? = null
     var joystickPosition: JoystickPosition? = null
 
@@ -107,6 +107,7 @@ class Game(val background : Sprite,
                 background.paint(this, elapsed)
                 spriteList.paint(this, elapsed)
             }
+            // mettre à cet endroit les petits coeurs pour les vies.
         }
         // Gestion du rafraîssement automatique si update et animationDelay sont défnis
         update?.let{myUpdate->

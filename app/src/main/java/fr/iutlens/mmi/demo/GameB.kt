@@ -14,6 +14,7 @@ import fr.iutlens.mmi.demo.game.sprite.contains
 import fr.iutlens.mmi.demo.game.sprite.get
 import fr.iutlens.mmi.demo.game.sprite.hexTiledArea
 import fr.iutlens.mmi.demo.game.sprite.mutableSpriteListOf
+import fr.iutlens.mmi.demo.game.sprite.spriteListOf
 import fr.iutlens.mmi.demo.game.sprite.tiledArea
 import fr.iutlens.mmi.demo.game.sprite.toMutableTileMap
 import fr.iutlens.mmi.demo.game.transform.Constraint
@@ -39,15 +40,18 @@ fun makeGameB(): Game {
         ......o..........o.o......
         """.trimIndent().toMutableTileMap("o.")
     val tileMap = R.drawable.hex.hexTiledArea(map)
-    // val sprite = BasicSprite(R.drawable.car,3.5f*tileMap.w,2.5f*tileMap.h)
+    val sprite = BasicSprite(R.drawable.perso,3.5f*tileMap.w,2f*tileMap.h)
     val list = mutableSpriteListOf<BasicSprite>() // Notre liste de sprites
 
 
     val game = Game(background = tileMap,
-        spriteList = list,
+        spriteList = spriteListOf(sprite),
         transform = GenericTransform(
-            Constraint.Fill(tileMap)
+            Constraint.Center(sprite),
+            Constraint.Fill(tileMap),
+
         )
+
     ){ (x,y) ->
         val (i,j) = tileMap.getCoordIJ(x,y)
         if (map.contains(i to j)) map[i,j] = 1- map[i,j]

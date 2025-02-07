@@ -14,7 +14,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fr.iutlens.mmi.demo.game.Game
 import fr.iutlens.mmi.demo.game.sprite.BasicSprite
-import fr.iutlens.mmi.demo.game.sprite.TileMap
 import fr.iutlens.mmi.demo.game.sprite.TiledArea
 import fr.iutlens.mmi.demo.game.sprite.compose
 import fr.iutlens.mmi.demo.game.sprite.spriteListOf
@@ -25,6 +24,11 @@ import fr.iutlens.mmi.demo.game.transform.GenericTransform
 import fr.iutlens.mmi.demo.utils.Music
 import fr.iutlens.mmi.demo.utils.loadSpritesheet
 import kotlin.math.floor
+
+private const val listeCode = "!-^¨I" +
+        "'_HTJ" +
+        "|.() " +
+        "L#[] "
 
 fun makeGameA(): Game {
     val map = """
@@ -41,10 +45,8 @@ fun makeGameA(): Game {
             ###################!^¨I############
             ###################'HTJ############
         """.trimIndent().toMutableTileMap(
-        "!-^¨I" +
-                "'_HTJ" +
-                "|.() " +
-                "L#[] ")
+        listeCode
+    )
 
     val doubleMap = map.compose(0,map.sizeY,map) // Etend map en ajoutant une copie de map en 0,map.sizeY
     val tileMap = R.drawable.decor.tiledArea(doubleMap)
@@ -79,7 +81,7 @@ fun TiledArea.possible(x: Float, y: Float): Boolean {
     val j =  floor(y / h).toInt()
     if ( i !in 0..< sizeX || j !in 0 ..< sizeY) return false
     val code = get(i,j)
-    return code == 11
+    return code == listeCode.indexOf(".")
 }
 
 

@@ -47,8 +47,8 @@ fun makeGameB(): Game {
     val game = Game(background = tileMap,
         spriteList = spriteListOf(sprite),
         transform = GenericTransform(
-            Constraint.Center(sprite),
-            Constraint.Fill(tileMap),
+
+            Constraint.Fill(tileMap)
 
         )
 

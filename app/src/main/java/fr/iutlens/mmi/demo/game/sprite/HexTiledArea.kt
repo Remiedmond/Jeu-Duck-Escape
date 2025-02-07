@@ -2,6 +2,7 @@ package fr.iutlens.mmi.demo.game.sprite
 
 import android.graphics.RectF
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import fr.iutlens.mmi.demo.utils.SpriteSheet
 
 /**
@@ -54,15 +55,18 @@ class HexTiledArea(private val sprite: SpriteSheet, private val data: TileMap) :
     }
 
     override fun paint(drawScope: DrawScope, elapsed: Long) {
+        val rect = boundingBox
+        drawScope.clipRect(rect.left,rect.top,rect.right,rect.bottom) {
         for (j in 0 until sizeY) {
             for (i in 0 until sizeX) {
                 val (x,y) = getCoordXY(i,j)
-                sprite.paint(drawScope, data[i, j], x,y)
+                sprite.paint(this, data[i, j], x,y)
             }
+        }
         }
     }
 
-    override val boundingBox = RectF(0f,0f,((sizeX*2+1)*w)/2f,((sizeY*3+1)*h)/4f)
+    override val boundingBox = RectF(w/2f,h/4f,((sizeX*2)*w)/2f,((sizeY*3)*h)/4f)
 
     override fun update() {
     }

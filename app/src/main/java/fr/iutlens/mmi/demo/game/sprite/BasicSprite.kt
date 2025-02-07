@@ -2,6 +2,7 @@ package fr.iutlens.mmi.demo.game.sprite
 
 
 import android.graphics.RectF
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
 import fr.iutlens.mmi.demo.utils.SpriteSheet
@@ -33,7 +34,8 @@ open class BasicSprite(val spriteSheet: SpriteSheet,
     private val h2 = spriteSheet.spriteHeight / 2f
 
     override fun paint(drawScope: DrawScope, elapsed: Long) =
-        drawScope.withTransform({translate(x,y)}){
+        drawScope.withTransform({translate(x,y)
+            scale(2f,2f, Offset.Zero)}){
             spriteSheet.paint(this, ndx, -w2, -h2)
         }
 

@@ -40,13 +40,12 @@ class MainActivity : ComponentActivity() {
 
         loadSound(R.raw.message)
 
-        val gameA = makeGameA()
+
         val gameB = makeGameB()
-        val gameC = makeGameC()
 
         setContent {
             MyApplicationTheme {
-                var game by remember{ mutableStateOf(gameA) }
+                var game by remember{ mutableStateOf(gameB) }
                 Box(Modifier.fillMaxSize()){
                     game.View(modifier = Modifier
                         .fillMaxSize()
@@ -59,23 +58,12 @@ class MainActivity : ComponentActivity() {
                                 .padding(16.dp),
                             action = action)
                     }
-                    if (game == gameC){
-                        Joystick(modifier = Modifier
-                            .size(200.dp)
-                            .align(Alignment.BottomStart)
-                            .padding(16.dp),
-                            ) { game.joystickPosition = it }
-                    }
+
                 }
                 Row( horizontalArrangement = Arrangement.SpaceBetween){
-                    Button(modifier = Modifier.padding(4.dp), onClick = { game = gameA }) {
-                        Text(text = "Game A")
-                    }
+
                     Button(modifier = Modifier.padding(4.dp), onClick = { game = gameB }) {
                         Text(text = "Game B")
-                    }
-                    Button(modifier = Modifier.padding(4.dp), onClick = { game = gameC }) {
-                        Text(text = "Game C")
                     }
                     Spacer(modifier = Modifier.weight(1f))
                     Button(modifier = Modifier.padding(8.dp), onClick = { mute = !mute }) {

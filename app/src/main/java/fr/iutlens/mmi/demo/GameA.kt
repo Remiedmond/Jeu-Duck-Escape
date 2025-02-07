@@ -14,6 +14,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fr.iutlens.mmi.demo.game.Game
 import fr.iutlens.mmi.demo.game.sprite.BasicSprite
+import fr.iutlens.mmi.demo.game.sprite.TileMap
+import fr.iutlens.mmi.demo.game.sprite.TiledArea
 import fr.iutlens.mmi.demo.game.sprite.compose
 import fr.iutlens.mmi.demo.game.sprite.spriteListOf
 import fr.iutlens.mmi.demo.game.sprite.tiledArea
@@ -22,6 +24,7 @@ import fr.iutlens.mmi.demo.game.transform.Constraint
 import fr.iutlens.mmi.demo.game.transform.GenericTransform
 import fr.iutlens.mmi.demo.utils.Music
 import fr.iutlens.mmi.demo.utils.loadSpritesheet
+import kotlin.math.floor
 
 fun makeGameA(): Game {
     val map = """
@@ -38,10 +41,10 @@ fun makeGameA(): Game {
             ###################!^¨I############
             ###################'HTJ############
         """.trimIndent().toMutableTileMap(
-              "!-^¨I" +
-                   "'_HTJ" +
-                   "|.() " +
-                   "L#[] ")
+        "!-^¨I" +
+                "'_HTJ" +
+                "|.() " +
+                "L#[] ")
 
     val doubleMap = map.compose(0,map.sizeY,map) // Etend map en ajoutant une copie de map en 0,map.sizeY
     val tileMap = R.drawable.decor.tiledArea(doubleMap)
@@ -52,16 +55,31 @@ fun makeGameA(): Game {
             Constraint.Center(sprite), // sprite est centré (horizontalement)
             Constraint.Focus(tileMap,sprite,12), // sprite est centré (verticalement), et on affiche au moins 8 cases
             tileMap // La vue reste dans tileMap (on ne déborde pas, donc pas de bord noir)
-            )
+        )
     ).apply {
         padAction = {(dx,dy) ->
-            sprite.x+= dx*tileMap.w
-            sprite.y+= dy*tileMap.h
-            invalidate()
+            val nextX = sprite.x + dx * tileMap.w
+            val nextY = sprite.y + dy * tileMap.h
+            if (tileMap.possible(nextX,nextY)){
+                sprite.x = nextX
+                sprite.y = nextY
+                invalidate()
+            }
+
         }
         Music.playSound(R.raw.message)
         invalidate()
+
     }
+
+}
+
+fun TiledArea.possible(x: Float, y: Float): Boolean {
+    val i =  floor(x / w).toInt()
+    val j =  floor(y / h).toInt()
+    if ( i !in 0..< sizeX || j !in 0 ..< sizeY) return false
+    val code = get(i,j)
+    return code == 11
 }
 
 

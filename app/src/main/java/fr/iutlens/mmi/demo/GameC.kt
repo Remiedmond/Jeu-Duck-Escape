@@ -59,6 +59,7 @@ fun makeGameC(): Game {
         )
     )
 
+
     game.animationDelayMs = 20
     game.update = { it ->
         it.joystickPosition?.let { position ->

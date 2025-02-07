@@ -41,7 +41,7 @@ fun makeGameB(): Game {
         """.trimIndent().toMutableTileMap("o.")
     val tileMap = R.drawable.hex.hexTiledArea(map)
     val sprite = BasicSprite(R.drawable.perso,3.5f*tileMap.w,2f*tileMap.h)
-    val list = mutableSpriteListOf<BasicSprite>() // Notre liste de sprites
+    val list = mutableSpriteListOf<BasicSprite>()
 
 
     val game = Game(background = tileMap,
@@ -76,11 +76,7 @@ fun makeGameB(): Game {
 
 
 
-@Preview(
-    showBackground = true,
-    widthDp = 800,
-    heightDp = 400
-)
+@Preview(showBackground = true, widthDp = 800, heightDp = 400 )
 @Composable
 fun GameBPreview() {
     LocalContext.current.loadSpritesheet(R.drawable.hex, 2, 1)

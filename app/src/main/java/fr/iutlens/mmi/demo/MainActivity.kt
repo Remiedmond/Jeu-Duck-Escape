@@ -59,7 +59,7 @@ class MainActivity : ComponentActivity() {
                                 .padding(16.dp),
                             action = action)
                     }
-                    if (game == gameC){
+                    if (game != gameA){
                         Joystick(modifier = Modifier
                             .size(200.dp)
                             .align(Alignment.BottomStart)

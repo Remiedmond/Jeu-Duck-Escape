@@ -37,7 +37,7 @@ fun makeGameB(): Game {
         ..........................
         """.trimIndent().toMutableTileMap("o.")
     val tileMap = R.drawable.hex.hexTiledArea(map)
-    val sprite = BasicSprite(R.drawable.perso, 9f * tileMap.w, 2f * tileMap.h)
+    val sprite = BasicSprite(R.drawable.perso, 11f * tileMap.w, 3f * tileMap.h)
 
     val game = Game(
         background = tileMap,

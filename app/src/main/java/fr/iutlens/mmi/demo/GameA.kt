@@ -62,11 +62,11 @@ fun makeGameA(): Game {
         padAction = {(dx,dy) ->
             val nextX = sprite.x + dx * tileMap.w
             val nextY = sprite.y + dy * tileMap.h
-            if (tileMap.possible(nextX,nextY)){
+           // if (tileMap.possible(nextX,nextY)){
                 sprite.x = nextX
                 sprite.y = nextY
                 invalidate()
-            }
+          //  }
 
         }
         Music.playSound(R.raw.message)
@@ -75,14 +75,14 @@ fun makeGameA(): Game {
     }
 
 }
-
+/*
 fun TiledArea.possible(x: Float, y: Float): Boolean {
     val i =  floor(x / w).toInt()
     val j =  floor(y / h).toInt()
     if ( i !in 0..< sizeX || j !in 0 ..< sizeY) return false
     val code = get(i,j)
     return code == listeCode.indexOf(".")
-}
+}*/
 
 
 @Preview(showBackground = true)

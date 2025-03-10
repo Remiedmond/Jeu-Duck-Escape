@@ -14,6 +14,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fr.iutlens.mmi.demo.game.Game
 import fr.iutlens.mmi.demo.game.sprite.BasicSprite
+import fr.iutlens.mmi.demo.game.sprite.HexTiledArea
+import fr.iutlens.mmi.demo.game.sprite.TiledArea
 import fr.iutlens.mmi.demo.game.sprite.contains
 import fr.iutlens.mmi.demo.game.sprite.get
 import fr.iutlens.mmi.demo.game.sprite.hexTiledArea
@@ -24,7 +26,15 @@ import fr.iutlens.mmi.demo.game.transform.Constraint
 import fr.iutlens.mmi.demo.game.transform.GenericTransform
 import fr.iutlens.mmi.demo.ui.theme.MyApplicationTheme
 import fr.iutlens.mmi.demo.utils.loadSpritesheet
+import fr.iutlens.mmi.demo.game.sprite.tiledArea
 
+import kotlin.math.floor
+fun HexTiledArea.possible(x: Float, y: Float): Boolean {
+    val (i,j) = this.getCoordIJ(x,y ) //floor(x / w).toInt()
+    //val j =  floor(y / h).toInt()
+    if ( i !in 0..< sizeX || j !in 0 ..< sizeY) return false
+    val code = get(i,j)
+    return code == "o.".indexOf(".")}
 fun makeGameB(): Game {
     val map = """
         ......o.....o.o......
@@ -48,19 +58,36 @@ fun makeGameB(): Game {
         if (map.contains(i to j)) map[i, j] = 1 - map[i, j]
     }
 
-    game.animationDelayMs = 20
+    game.animationDelayMs = 50
     game.update = {
         it.joystickPosition?.let { position ->
             if (!position.isCentered) {
-                sprite.x += position.x * tileMap.w / 4
-                sprite.y += position.y * tileMap.h / 4
+                val newX = sprite.x + position.x * tileMap.w / 4
+                val newY = sprite.y + position.y * tileMap.h / 4
+
+                if (tileMap.possible(newX, newY)) {
+                    sprite.x = newX
+                    sprite.y = newY
+                }
             }
         }
         it.invalidate()
     }
 
+
     return game
 }
+
+/*
+fun TiledArea.possible(x: Float, y: Float): Boolean {
+    val i =  floor(x / w).toInt()
+    val j =  floor(y / h).toInt()
+    if ( i !in 0..< sizeX || j !in 0 ..< sizeY) return false
+    val code = get(i,j)
+    return code == listeCode.indexOf(".")
+}*/
+
+
 
 @Preview(showBackground = true, widthDp = 800, heightDp = 400)
 @Composable

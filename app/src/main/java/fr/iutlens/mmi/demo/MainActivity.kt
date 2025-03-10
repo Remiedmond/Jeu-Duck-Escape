@@ -3,6 +3,7 @@ package fr.iutlens.mmi.demo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,9 +49,15 @@ class MainActivity : ComponentActivity() {
             MyApplicationTheme {
                 var game by remember{ mutableStateOf(gameA) }
                 Box(Modifier.fillMaxSize()){
-                    game.View(modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black))
+                    // Image de fond dans le jeu
+                    Image(
+                        painter = painterResource(id = R.drawable.ferme),
+                        contentDescription = "Background Image",
+                        modifier = Modifier.fillMaxSize()
+                    )
+
+                    game.View(modifier = Modifier.fillMaxSize())
+
                     game.padAction?.let { action ->
                         Pad(
                             Modifier

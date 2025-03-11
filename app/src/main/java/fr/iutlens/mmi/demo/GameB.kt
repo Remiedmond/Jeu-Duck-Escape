@@ -15,26 +15,25 @@ import androidx.compose.ui.unit.dp
 import fr.iutlens.mmi.demo.game.Game
 import fr.iutlens.mmi.demo.game.sprite.BasicSprite
 import fr.iutlens.mmi.demo.game.sprite.HexTiledArea
-import fr.iutlens.mmi.demo.game.sprite.TiledArea
 import fr.iutlens.mmi.demo.game.sprite.contains
 import fr.iutlens.mmi.demo.game.sprite.get
 import fr.iutlens.mmi.demo.game.sprite.hexTiledArea
-import fr.iutlens.mmi.demo.game.sprite.mutableSpriteListOf
 import fr.iutlens.mmi.demo.game.sprite.spriteListOf
 import fr.iutlens.mmi.demo.game.sprite.toMutableTileMap
 import fr.iutlens.mmi.demo.game.transform.Constraint
 import fr.iutlens.mmi.demo.game.transform.GenericTransform
 import fr.iutlens.mmi.demo.ui.theme.MyApplicationTheme
 import fr.iutlens.mmi.demo.utils.loadSpritesheet
-import fr.iutlens.mmi.demo.game.sprite.tiledArea
 
 import kotlin.math.floor
+
 fun HexTiledArea.possible(x: Float, y: Float): Boolean {
-    val (i,j) = this.getCoordIJ(x,y ) //floor(x / w).toInt()
-    //val j =  floor(y / h).toInt()
-    if ( i !in 0..< sizeX || j !in 0 ..< sizeY) return false
-    val code = get(i,j)
-    return code == "o.".indexOf(".")}
+    val (i, j) = this.getCoordIJ(x, y)
+    if (i !in 0..<sizeX || j !in 0..<sizeY) return false
+    val code = get(i, j)
+    return code == "o.".indexOf(".")
+}
+
 fun makeGameB(): Game {
     val map = """
         ......o.....o.o......
@@ -46,12 +45,14 @@ fun makeGameB(): Game {
         ......................
         ..........................
         """.trimIndent().toMutableTileMap("o.")
+
     val tileMap = R.drawable.hex.hexTiledArea(map)
-    val sprite = BasicSprite(R.drawable.perso, 11f * tileMap.w, 3f * tileMap.h)
+    val sprite1 = BasicSprite(R.drawable.perso, 11f * tileMap.w, 3f * tileMap.h)
+    val sprite2 = BasicSprite(R.drawable.duck, 11f * tileMap.w, 2f * tileMap.h)
 
     val game = Game(
         background = tileMap,
-        spriteList = spriteListOf(sprite),
+        spriteList = spriteListOf(sprite1, sprite2),
         transform = GenericTransform(Constraint.Fill(tileMap))
     ) { (x, y) ->
         val (i, j) = tileMap.getCoordIJ(x, y)
@@ -62,38 +63,36 @@ fun makeGameB(): Game {
     game.update = {
         it.joystickPosition?.let { position ->
             if (!position.isCentered) {
-                val newX = sprite.x + position.x * tileMap.w / 4
-                val newY = sprite.y + position.y * tileMap.h / 4
+                val newX = sprite1.x + position.x * tileMap.w / 4
+                val newY = sprite1.y + position.y * tileMap.h / 4
 
                 if (tileMap.possible(newX, newY)) {
-                    sprite.x = newX
-                    sprite.y = newY
+                    sprite1.x = newX
+                    sprite1.y = newY
+                } else {
+                    // Essayer de glisser en ajustant le mouvement
+                    val slideX = sprite1.x + position.x * tileMap.w / 8
+                    val slideY = sprite1.y + position.y * tileMap.h / 8
+                    if (tileMap.possible(slideX, sprite1.y)) {
+                        sprite1.x = slideX
+                    } else if (tileMap.possible(sprite1.x, slideY)) {
+                        sprite1.y = slideY
+                    }
                 }
             }
         }
         it.invalidate()
     }
 
-
     return game
 }
-
-/*
-fun TiledArea.possible(x: Float, y: Float): Boolean {
-    val i =  floor(x / w).toInt()
-    val j =  floor(y / h).toInt()
-    if ( i !in 0..< sizeX || j !in 0 ..< sizeY) return false
-    val code = get(i,j)
-    return code == listeCode.indexOf(".")
-}*/
-
-
 
 @Preview(showBackground = true, widthDp = 800, heightDp = 400)
 @Composable
 fun GameBPreview() {
     LocalContext.current.loadSpritesheet(R.drawable.hex, 2, 1)
     LocalContext.current.loadSpritesheet(R.drawable.perso, 3, 1)
+    LocalContext.current.loadSpritesheet(R.drawable.duck, 3, 1)
     val game = makeGameB()
     MyApplicationTheme {
         Box(Modifier.fillMaxSize()) {

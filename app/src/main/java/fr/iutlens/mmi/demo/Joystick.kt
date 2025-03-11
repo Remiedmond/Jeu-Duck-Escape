@@ -27,7 +27,7 @@ class JoystickPosition(offset: Offset, size: IntSize){
 
 @Composable
 fun Joystick(modifier: Modifier,
-             image : Int = R.drawable.pad,
+             image : Int = R.drawable.pas,
              onChange: (JoystickPosition)->Unit){
 
     Image( painterResource(id = image), null,modifier = modifier.aspectRatio(1f)

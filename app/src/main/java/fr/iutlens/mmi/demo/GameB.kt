@@ -27,10 +27,11 @@ import fr.iutlens.mmi.demo.utils.loadSpritesheet
 
 import kotlin.math.floor
 
-fun HexTiledArea.possible(x: Float, y: Float
-): Boolean {
+fun HexTiledArea.possible(x: Float, y: Float, xOld: Float, yOld: Float ): Boolean {
     val (i, j) = this.getCoordIJ(x, y)
+    val (iOld, jOld) = this.getCoordIJ(xOld, yOld)
     if (i !in 0..<sizeX || j !in 0..<sizeY) return false
+    if (i==iOld && j == jOld) return true
     val code = get(i, j)
     return code == "o.".indexOf(".")
 }
@@ -46,8 +47,8 @@ fun makeGameB(): Game {
         """.trimIndent().toMutableTileMap("o.")
 
     val tileMap = R.drawable.hex.hexTiledArea(map)
-    val sprite1 = BasicSprite(R.drawable.perso, 5f * tileMap.w, 3f * tileMap.h)
-    val sprite2 = BasicSprite(R.drawable.duck, 5f * tileMap.w, 2f * tileMap.h)
+    val sprite1 = BasicSprite(R.drawable.perso, 6f * tileMap.w, 3f * tileMap.h)
+    val sprite2 = BasicSprite(R.drawable.duck, 6f * tileMap.w, 2f * tileMap.h)
 
     val game = Game(
         background = tileMap,
@@ -65,16 +66,17 @@ fun makeGameB(): Game {
                 val newX = sprite1.x + position.x * tileMap.w / 4
                 val newY = sprite1.y + position.y * tileMap.h / 4
 
-                if (tileMap.possible(newX, newY)) {
+                if (tileMap.possible(newX, newY, sprite1.x, sprite1.y)) {
                     sprite1.x = newX
                     sprite1.y = newY
                 } else {
                     // Essayer de glisser en ajustant le mouvement
                     val slideX = sprite1.x + position.x * tileMap.w / 8
                     val slideY = sprite1.y + position.y * tileMap.h / 8
-                    if (tileMap.possible(slideX, sprite1.y)) {
+
+                    if (tileMap.possible(slideX, sprite1.y, sprite1.x, sprite1.y)) {
                         sprite1.x = slideX
-                    } else if (tileMap.possible(sprite1.x, slideY)) {
+                    } else if (tileMap.possible(sprite1.x, slideY, sprite1.x, sprite1.y)) {
                         sprite1.y = slideY
                     }
                 }
@@ -82,6 +84,7 @@ fun makeGameB(): Game {
         }
         it.invalidate()
     }
+
 
     return game
 }

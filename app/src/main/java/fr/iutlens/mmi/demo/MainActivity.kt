@@ -5,30 +5,18 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import fr.iutlens.mmi.demo.utils.Music.mute
 import fr.iutlens.mmi.demo.ui.theme.MyApplicationTheme
 import fr.iutlens.mmi.demo.utils.Music
@@ -46,23 +34,49 @@ class MainActivity : ComponentActivity() {
         loadSpritesheet(R.drawable.duck, 3, 1)
 
         loadSound(R.raw.message)
-        val gameB = makeGameB()
 
         setContent {
             MyApplicationTheme {
-                var game by remember { mutableStateOf(gameB) }
+                var game by remember { mutableStateOf(makeGameB()) }
                 var gameStarted by remember { mutableStateOf(false) }
+                var gameOver by remember { mutableStateOf(false) }
+                var timeLeft by remember { mutableStateOf(30) }
+
+                fun resetGame() {
+                    game = makeGameB()
+                    gameStarted = true
+                    gameOver = false
+                    timeLeft = 30
+                }
+
+                LaunchedEffect(gameStarted) {
+                    if (gameStarted) {
+                        while (timeLeft > 0) {
+                            delay(1000L)
+                            timeLeft--
+                        }
+                        gameOver = true
+                    }
+                }
 
                 Box(Modifier.fillMaxSize()) {
-                    // Image de fond dans le jeu
                     Image(
                         painter = painterResource(id = R.drawable.ferme),
                         contentDescription = "Background Image",
                         modifier = Modifier.fillMaxSize()
                     )
 
-                    // Si le jeu a commencé, on affiche le contenu du jeu
-                    if (gameStarted) {
+                    if (gameOver) {
+                        Column(
+                            modifier = Modifier.align(Alignment.Center),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text("Game Over", color = Color.Red)
+                            Button(onClick = { resetGame() }) {
+                                Text(text = "Restart")
+                            }
+                        }
+                    } else if (gameStarted) {
                         game.View(modifier = Modifier.fillMaxSize())
 
                         game.padAction?.let { action ->
@@ -75,44 +89,52 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        if (game == gameB) {
-                            Joystick(
+                        Joystick(
+                            modifier = Modifier
+                                .size(200.dp)
+                                .align(Alignment.BottomStart)
+                                .padding(16.dp)
+                        ) { game.joystickPosition = it }
+
+                        Button(
+                            modifier = Modifier.align(Alignment.TopStart),
+                            onClick = { resetGame() },
+                            colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)
+                        ) {
+                            Image(
+                                painter = painterResource(id = R.drawable.home),
+                                contentDescription = "Retour à l'accueil",
                                 modifier = Modifier
-                                    .size(200.dp)
-                                    .align(Alignment.BottomStart)
-                                    .padding(16.dp)
-                            ) { game.joystickPosition = it }
+                                    .size(50.dp)
+                                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+                            )
                         }
 
-                        // Bouton pour revenir à l'accueil
-                        // Bouton pour revenir à l'accueil avec une image
-                            Button(
+                        Button(
+                            modifier = Modifier.align(Alignment.BottomEnd),
+                            onClick = { resetGame() },
+                            colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)
+                        ) {
+                            Image(
+                                painter = painterResource(id = R.drawable.put),
+                                contentDescription = "Retour à l'accueil",
                                 modifier = Modifier
-                                    .align(Alignment.TopStart),
-                                onClick = { gameStarted = false },
-                                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)
-                            ) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.home),
-                                    contentDescription = "Retour à l'accueil",
-                                    modifier = Modifier
-                                        .size(50.dp)
-                                        .clip(RoundedCornerShape(10.dp))
-                                )
-                            }
+                                    .size(50.dp)
+                                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+                            )
+                        }
 
 
+
+                        Text("Time left: $timeLeft sec", color = Color.White, modifier = Modifier.align(Alignment.TopCenter))
                     } else {
-                        // Affichage de l'écran d'accueil avec le bouton "start"
                         Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(Color.Black.copy(alpha = 0.5f)), // Fond sombre
+                            modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)),
                             contentAlignment = Alignment.Center
                         ) {
                             Button(
                                 modifier = Modifier.padding(16.dp),
-                                onClick = { gameStarted = true }
+                                onClick = { resetGame() }
                             ) {
                                 Text(text = "Start", color = Color.White)
                             }
@@ -127,11 +149,10 @@ class MainActivity : ComponentActivity() {
                             painter = painterResource(id = if (!mute) R.drawable.volumeon else R.drawable.volumeoff),
                             contentDescription = "Toggle Sound",
                             modifier = Modifier.size(50.dp)
-                                .clip(RoundedCornerShape(10.dp))// Ajuste la taille selon ton besoin
+                                .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
                         )
                     }
                 }
-
 
                 Music(id = R.raw.jungle2)
             }

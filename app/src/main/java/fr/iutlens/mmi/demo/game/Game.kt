@@ -37,7 +37,8 @@ class Game(val background : Sprite,
            val transform: CameraTransform,
            var onDragStart: (Game.(Offset) -> Unit)? = null,
            var onDragMove:  (Game.(Offset) -> Unit)? = null,
-           var onTap: (Game.(Offset)-> Unit)? = null
+           var onTap: (Game.(Offset)-> Unit)? = null,
+           var onAction: (Game.()-> Unit)? = null
 ) {
     var padAction: ((Offset) -> Unit)? = null
     var joystickPosition: JoystickPosition? = null

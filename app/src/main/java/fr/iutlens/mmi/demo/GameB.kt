@@ -27,7 +27,8 @@ import fr.iutlens.mmi.demo.utils.loadSpritesheet
 
 import kotlin.math.floor
 
-fun HexTiledArea.possible(x: Float, y: Float): Boolean {
+fun HexTiledArea.possible(x: Float, y: Float
+): Boolean {
     val (i, j) = this.getCoordIJ(x, y)
     if (i !in 0..<sizeX || j !in 0..<sizeY) return false
     val code = get(i, j)
@@ -36,28 +37,26 @@ fun HexTiledArea.possible(x: Float, y: Float): Boolean {
 
 fun makeGameB(): Game {
     val map = """
-        ......o.....o.o......
-        ....o.o......o.o......
-        .o...o.........o.o......
-        ..o...o.......o.o......
-        ......o..........o.o......
-        ......o......o.o......
-        ......................
-        ..........................
+        .o.........
+        .....o.....
+        .o.......o.
+        ..o....o...
+        ......o....
+        ......o....
         """.trimIndent().toMutableTileMap("o.")
 
     val tileMap = R.drawable.hex.hexTiledArea(map)
-    val sprite1 = BasicSprite(R.drawable.perso, 11f * tileMap.w, 3f * tileMap.h)
-    val sprite2 = BasicSprite(R.drawable.duck, 11f * tileMap.w, 2f * tileMap.h)
+    val sprite1 = BasicSprite(R.drawable.perso, 5f * tileMap.w, 3f * tileMap.h)
+    val sprite2 = BasicSprite(R.drawable.duck, 5f * tileMap.w, 2f * tileMap.h)
 
     val game = Game(
         background = tileMap,
         spriteList = spriteListOf(sprite1, sprite2),
-        transform = GenericTransform(Constraint.Fill(tileMap))
-    ) { (x, y) ->
-        val (i, j) = tileMap.getCoordIJ(x, y)
+        transform = GenericTransform(Constraint.Fill(tileMap)),
+        onAction = {
+        val (i, j) = tileMap.getCoordIJ(sprite1.x, sprite1.y)
         if (map.contains(i to j)) map[i, j] = 1 - map[i, j]
-    }
+    })
 
     game.animationDelayMs = 50
     game.update = {
@@ -91,8 +90,8 @@ fun makeGameB(): Game {
 @Composable
 fun GameBPreview() {
     LocalContext.current.loadSpritesheet(R.drawable.hex, 2, 1)
-    LocalContext.current.loadSpritesheet(R.drawable.perso, 3, 1)
-    LocalContext.current.loadSpritesheet(R.drawable.duck, 3, 1)
+    LocalContext.current.loadSpritesheet(R.drawable.perso, 2, 1)
+    LocalContext.current.loadSpritesheet(R.drawable.duck, 2, 1)
     val game = makeGameB()
     MyApplicationTheme {
         Box(Modifier.fillMaxSize()) {

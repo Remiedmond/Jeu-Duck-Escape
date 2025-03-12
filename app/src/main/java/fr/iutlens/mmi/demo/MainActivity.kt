@@ -91,14 +91,14 @@ class MainActivity : ComponentActivity() {
 
                         Joystick(
                             modifier = Modifier
-                                .size(200.dp)
+                                .size(100.dp)
                                 .align(Alignment.BottomStart)
                                 .padding(16.dp)
                         ) { game.joystickPosition = it }
 
                         Button(
                             modifier = Modifier.align(Alignment.TopStart),
-                            onClick = { resetGame() },
+                            onClick = { gameStarted = false },
                             colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)
                         ) {
                             Image(
@@ -112,7 +112,9 @@ class MainActivity : ComponentActivity() {
 
                         Button(
                             modifier = Modifier.align(Alignment.BottomEnd),
-                            onClick = { resetGame() },
+                            onClick = {
+                                game.onAction?.let { it(game) }
+                                      },
                             colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)
                         ) {
                             Image(

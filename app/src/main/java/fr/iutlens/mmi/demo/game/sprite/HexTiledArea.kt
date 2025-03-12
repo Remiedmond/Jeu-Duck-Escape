@@ -65,9 +65,17 @@ class HexTiledArea(private val sprite: SpriteSheet, private val data: TileMap) :
         }
         }
     }
+// Pour modifier la taille de la zone de jeu, vous pouvez ajuster les valeurs suivantes :
+    val extraWidth = 500f
+    val extraHeight = 200f
 
-    override val boundingBox = RectF(w/2f,h/4f,((sizeX*2)*w)/2f,((sizeY*3)*h)/4f)
-
+    override val boundingBox = RectF(
+        w / 2f - extraWidth / 2,  // Décalage à gauche
+        h / 4f - extraHeight / 2, // Décalage en haut
+        ((sizeX * 2) * w) / 2f + extraWidth / 2,  // Décalage à droite
+        ((sizeY * 3) * h) / 4f + extraHeight / 2  // Décalage en bas
+    )
+// Fin de la zone de modification de taille de la zone de jeu
     override fun update() {
     }
 }

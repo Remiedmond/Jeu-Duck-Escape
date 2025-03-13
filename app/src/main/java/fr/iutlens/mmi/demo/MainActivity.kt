@@ -41,15 +41,21 @@ class MainActivity : ComponentActivity() {
                 var gameStarted by remember { mutableStateOf(false) }
                 var gameOver by remember { mutableStateOf(false) }
                 var timeLeft by remember { mutableStateOf(30) }
+                var gameSession by remember { mutableStateOf(0) } // Identifiant unique pour chaque session de jeu
+                var showTutorial by remember { mutableStateOf(false) }
 
                 fun resetGame() {
                     game = makeGameB()
                     gameStarted = true
                     gameOver = false
                     timeLeft = 30
+                    gameSession++ // Changer la valeur déclenche LaunchedEffect
+                }
+                fun launchTutorial() {
+                    showTutorial = true
                 }
 
-                LaunchedEffect(gameStarted) {
+                LaunchedEffect(gameSession) { // Se relance à chaque nouvelle partie
                     if (gameStarted) {
                         while (timeLeft > 0) {
                             delay(1000L)
@@ -72,8 +78,11 @@ class MainActivity : ComponentActivity() {
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text("Game Over", color = Color.Red)
-                            Button(onClick = { resetGame() }) {
-                                Text(text = "Restart")
+                            Button(
+                                modifier = Modifier.padding(16.dp),
+                                onClick = { resetGame() }
+                            ) {
+                                Text(text = "Restart", color = Color.White)
                             }
                         }
                     } else if (gameStarted) {
@@ -112,9 +121,7 @@ class MainActivity : ComponentActivity() {
 
                         Button(
                             modifier = Modifier.align(Alignment.BottomEnd),
-                            onClick = {
-                                game.onAction?.let { it(game) }
-                                      },
+                            onClick = { game.onAction?.invoke(game) },
                             colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)
                         ) {
                             Image(
@@ -126,33 +133,72 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-
-
-                        Text("Time left: $timeLeft sec", color = Color.White, modifier = Modifier.align(Alignment.TopCenter))
-                    } else {
+                        Text(
+                            "Time left: $timeLeft sec",
+                            color = Color.White,
+                            modifier = Modifier.align(Alignment.TopCenter)
+                        )
+                    } else if (showTutorial) {
                         Box(
-                            modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)),
+                            modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.8f)),
                             contentAlignment = Alignment.Center
                         ) {
+                            Image(
+                                painter = painterResource(id = R.drawable.duck_icon), // Replace with your tutorial image resource
+                                contentDescription = "Tutorial Image",
+                                modifier = Modifier.fillMaxSize()
+                            )
                             Button(
-                                modifier = Modifier.padding(16.dp),
-                                onClick = { resetGame() }
+                                onClick = { showTutorial = false }, // Hide the tutorial image
+                                modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp)
                             ) {
-                                Text(text = "Start", color = Color.White)
+                                Text(text = "Close", color = Color.White)
                             }
                         }
                     }
-                }
+                    else {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Color.Black.copy(alpha = 0.5f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Button(
+                                    modifier = Modifier.padding(16.dp),
+                                    onClick = { resetGame() }
+                                ) {
+                                    Text(text = "Start", color = Color.White)
+                                }
+                                Button(
+                                    modifier = Modifier.padding(16.dp),
+                                    onClick = { launchTutorial() }
+                                ) {
+                                    Text(text = "Tutoriel", color = Color.White)
+                                }
+                            }
+                        }
+                        }
 
-                Row(horizontalArrangement = Arrangement.SpaceBetween) {
-                    Spacer(modifier = Modifier.weight(1f))
-                    Button(colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent), onClick = { mute = !mute }) {
-                        Image(
-                            painter = painterResource(id = if (!mute) R.drawable.volumeon else R.drawable.volumeoff),
-                            contentDescription = "Toggle Sound",
-                            modifier = Modifier.size(50.dp)
-                                .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
-                        )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .align(Alignment.TopEnd)
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        Button(
+                            colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+                            onClick = { mute = !mute }
+                        ) {
+                            Image(
+                                painter = painterResource(id = if (!mute) R.drawable.volumeon else R.drawable.volumeoff),
+                                contentDescription = "Toggle Sound",
+                                modifier = Modifier
+                                    .size(50.dp)
+                                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+                            )
+                        }
                     }
                 }
 

@@ -29,11 +29,11 @@ class EnemySprite(id : Int,
 
     override fun update() {
         if (target == null){ // Si pas de cible atteignable, on en cherche une
-            val i = floor( x/distanceMap.map.w).toInt()
-            val j = floor( y/distanceMap.map.h).toInt()
+            val (i,j) = distanceMap.map.getCoordIJ(x,y)
             target = distanceMap.next(i to j)?.also { // calcule la direction vers la prochaine case
-                dx = (it.first-i)*distanceMap.map.w*speed
-                dy = (it.second-j)*distanceMap.map.h*speed
+                val (newX,newY) = distanceMap.map.getCoordXY(it.first,it.second)
+                dx = (newX-x)*speed
+                dy = (newY-y)*speed
             }
         }
         if (target != null){ // on se déplace

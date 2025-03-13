@@ -24,6 +24,7 @@ import fr.iutlens.mmi.demo.game.sprite.toMutableTileMap
 import fr.iutlens.mmi.demo.game.transform.Constraint
 import fr.iutlens.mmi.demo.game.transform.GenericTransform
 import fr.iutlens.mmi.demo.ui.theme.MyApplicationTheme
+import fr.iutlens.mmi.demo.utils.distanceMap
 import fr.iutlens.mmi.demo.utils.loadSpritesheet
 
 fun HexTiledArea.possible(x: Float, y: Float, xOld: Float, yOld: Float, sprite2: BasicSprite): Boolean {
@@ -50,8 +51,9 @@ fun makeGameB(): Game {
         """.trimIndent().toMutableTileMap("o.")
 
     val tileMap = R.drawable.hex.hexTiledArea(map)
+    val distance = tileMap.distanceMap{ i,j -> get(i,j) == 1}
     val sprite1 = BasicSprite(R.drawable.perso, 6f * tileMap.w, 3f * tileMap.h)
-    val sprite2 = BasicSprite(R.drawable.duck, 6f * tileMap.w, 2f * tileMap.h)
+    val sprite2 = EnemySprite(R.drawable.duck, 6f * tileMap.w, 2f * tileMap.h, distanceMap = distance, speed = 0.01f)
 
     val game = Game(
         background = tileMap,
@@ -60,6 +62,7 @@ fun makeGameB(): Game {
         onAction = {
             val (i, j) = tileMap.getCoordIJ(sprite1.x, sprite1.y)
             if (map.contains(i to j)) map[i, j] = 1 - map[i, j]
+
         }
     )
 
@@ -85,6 +88,7 @@ fun makeGameB(): Game {
                 }
             }
         }
+        sprite2.update()
         it.invalidate()
     }
 

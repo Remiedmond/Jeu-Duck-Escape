@@ -14,6 +14,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fr.iutlens.mmi.demo.game.Game
 import fr.iutlens.mmi.demo.game.sprite.BasicSprite
+import fr.iutlens.mmi.demo.game.sprite.EnemySprite
 import fr.iutlens.mmi.demo.game.sprite.HexTiledArea
 import fr.iutlens.mmi.demo.game.sprite.contains
 import fr.iutlens.mmi.demo.game.sprite.get
@@ -25,13 +26,15 @@ import fr.iutlens.mmi.demo.game.transform.GenericTransform
 import fr.iutlens.mmi.demo.ui.theme.MyApplicationTheme
 import fr.iutlens.mmi.demo.utils.loadSpritesheet
 
-import kotlin.math.floor
-
-fun HexTiledArea.possible(x: Float, y: Float, xOld: Float, yOld: Float ): Boolean {
+fun HexTiledArea.possible(x: Float, y: Float, xOld: Float, yOld: Float, sprite2: BasicSprite): Boolean {
     val (i, j) = this.getCoordIJ(x, y)
     val (iOld, jOld) = this.getCoordIJ(xOld, yOld)
+
+    val (sprite2I, sprite2J) = this.getCoordIJ(sprite2.x, sprite2.y)
+    if (i == sprite2I && j == sprite2J) return false
+
     if (i !in 0..<sizeX || j !in 0..<sizeY) return false
-    if (i==iOld && j == jOld) return true
+    if (i == iOld && j == jOld) return true
     val code = get(i, j)
     return code == "o.".indexOf(".")
 }
@@ -55,9 +58,10 @@ fun makeGameB(): Game {
         spriteList = spriteListOf(sprite1, sprite2),
         transform = GenericTransform(Constraint.Fill(tileMap)),
         onAction = {
-        val (i, j) = tileMap.getCoordIJ(sprite1.x, sprite1.y)
-        if (map.contains(i to j)) map[i, j] = 1 - map[i, j]
-    })
+            val (i, j) = tileMap.getCoordIJ(sprite1.x, sprite1.y)
+            if (map.contains(i to j)) map[i, j] = 1 - map[i, j]
+        }
+    )
 
     game.animationDelayMs = 50
     game.update = {
@@ -66,17 +70,16 @@ fun makeGameB(): Game {
                 val newX = sprite1.x + position.x * tileMap.w / 4
                 val newY = sprite1.y + position.y * tileMap.h / 4
 
-                if (tileMap.possible(newX, newY, sprite1.x, sprite1.y)) {
+                if (tileMap.possible(newX, newY, sprite1.x, sprite1.y, sprite2)) {
                     sprite1.x = newX
                     sprite1.y = newY
                 } else {
-                    // Essayer de glisser en ajustant le mouvement
                     val slideX = sprite1.x + position.x * tileMap.w / 8
                     val slideY = sprite1.y + position.y * tileMap.h / 8
 
-                    if (tileMap.possible(slideX, sprite1.y, sprite1.x, sprite1.y)) {
+                    if (tileMap.possible(slideX, sprite1.y, sprite1.x, sprite1.y, sprite2)) {
                         sprite1.x = slideX
-                    } else if (tileMap.possible(sprite1.x, slideY, sprite1.x, sprite1.y)) {
+                    } else if (tileMap.possible(sprite1.x, slideY, sprite1.x, sprite1.y, sprite2)) {
                         sprite1.y = slideY
                     }
                 }
@@ -84,7 +87,6 @@ fun makeGameB(): Game {
         }
         it.invalidate()
     }
-
 
     return game
 }

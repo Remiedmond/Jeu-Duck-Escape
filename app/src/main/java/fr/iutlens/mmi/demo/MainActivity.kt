@@ -31,7 +31,7 @@ class MainActivity : ComponentActivity() {
         loadSpritesheet(R.drawable.decor, 5, 4, 1)
         loadSpritesheet(R.drawable.perso, 3, 1)
         loadSpritesheet(R.drawable.hex, 2, 1)
-        loadSpritesheet(R.drawable.duck, 3, 1)
+        loadSpritesheet(R.drawable.duck, 4, 1)
 
         loadSound(R.raw.message)
 

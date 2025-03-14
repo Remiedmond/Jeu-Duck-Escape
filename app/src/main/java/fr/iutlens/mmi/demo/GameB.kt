@@ -48,12 +48,18 @@ fun makeGameB(): Game {
         ..o....o...
         ......o....
         ......o....
+        .o.........
+        .....o.....
+        .o.......o.
+        ..o....o...
+        ......o....
+        ......o....
         """.trimIndent().toMutableTileMap("o.")
 
     val tileMap = R.drawable.hex.hexTiledArea(map)
     val distance = tileMap.distanceMap{ i,j -> get(i,j) == 1}
     val sprite1 = BasicSprite(R.drawable.perso, 6f * tileMap.w, 3f * tileMap.h)
-    val sprite2 = EnemySprite(R.drawable.duck, 6f * tileMap.w, 2f * tileMap.h, distanceMap = distance, speed = 0.01f)
+    val sprite2 = EnemySprite(R.drawable.duck, 6f * tileMap.w, 2f * tileMap.h, distanceMap = distance, speed = 0.005f)
 
     val game = Game(
         background = tileMap,
@@ -61,9 +67,12 @@ fun makeGameB(): Game {
         transform = GenericTransform(Constraint.Fill(tileMap)),
         onAction = {
             val (i, j) = tileMap.getCoordIJ(sprite1.x, sprite1.y)
-            if (map.contains(i to j)) map[i, j] = 1 - map[i, j]
-
+            if (map.contains(i to j)) {
+                map[i, j] = 1 - map[i, j]
+                distance.update()
+            }
         }
+
     )
 
     game.animationDelayMs = 50
@@ -100,7 +109,7 @@ fun makeGameB(): Game {
 fun GameBPreview() {
     LocalContext.current.loadSpritesheet(R.drawable.hex, 2, 1)
     LocalContext.current.loadSpritesheet(R.drawable.perso, 2, 1)
-    LocalContext.current.loadSpritesheet(R.drawable.duck, 2, 1)
+    LocalContext.current.loadSpritesheet(R.drawable.duck, 4, 1)
     val game = makeGameB()
     MyApplicationTheme {
         Box(Modifier.fillMaxSize()) {

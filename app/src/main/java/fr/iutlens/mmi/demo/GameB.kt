@@ -17,7 +17,6 @@ import fr.iutlens.mmi.demo.game.sprite.BasicSprite
 import fr.iutlens.mmi.demo.game.sprite.EnemySprite
 import fr.iutlens.mmi.demo.game.sprite.HexTiledArea
 import fr.iutlens.mmi.demo.game.sprite.contains
-import fr.iutlens.mmi.demo.game.sprite.get
 import fr.iutlens.mmi.demo.game.sprite.hexTiledArea
 import fr.iutlens.mmi.demo.game.sprite.spriteListOf
 import fr.iutlens.mmi.demo.game.sprite.toMutableTileMap
@@ -58,15 +57,15 @@ fun makeGameB(): Game {
 
     val tileMap = R.drawable.hex.hexTiledArea(map)
     val distance = tileMap.distanceMap{ i,j -> get(i,j) == 1}
-    val sprite1 = BasicSprite(R.drawable.perso, 6f * tileMap.w, 3f * tileMap.h)
-    val sprite2 = EnemySprite(R.drawable.duck, 6f * tileMap.w, 2f * tileMap.h, distanceMap = distance, speed = 0.005f)
+    val heros = BasicSprite(R.drawable.perso, 6f * tileMap.w, 3f * tileMap.h)
+    val canard = EnemySprite(R.drawable.duck, 5f * tileMap.w, 5f * tileMap.h, distanceMap = distance, speed = 0.05f)
 
     val game = Game(
         background = tileMap,
-        spriteList = spriteListOf(sprite1, sprite2),
+        spriteList = spriteListOf(heros, canard),
         transform = GenericTransform(Constraint.Fill(tileMap)),
         onAction = {
-            val (i, j) = tileMap.getCoordIJ(sprite1.x, sprite1.y)
+            val (i, j) = tileMap.getCoordIJ(heros.x, heros.y)
             if (map.contains(i to j)) {
                 map[i, j] = 1 - map[i, j]
                 distance.update()
@@ -79,25 +78,25 @@ fun makeGameB(): Game {
     game.update = {
         it.joystickPosition?.let { position ->
             if (!position.isCentered) {
-                val newX = sprite1.x + position.x * tileMap.w / 4
-                val newY = sprite1.y + position.y * tileMap.h / 4
+                val newX = heros.x + position.x * tileMap.w / 4
+                val newY = heros.y + position.y * tileMap.h / 4
 
-                if (tileMap.possible(newX, newY, sprite1.x, sprite1.y, sprite2)) {
-                    sprite1.x = newX
-                    sprite1.y = newY
+                if (tileMap.possible(newX, newY, heros.x, heros.y, canard)) {
+                    heros.x = newX
+                    heros.y = newY
                 } else {
-                    val slideX = sprite1.x + position.x * tileMap.w / 8
-                    val slideY = sprite1.y + position.y * tileMap.h / 8
+                    val slideX = heros.x + position.x * tileMap.w / 8
+                    val slideY = heros.y + position.y * tileMap.h / 8
 
-                    if (tileMap.possible(slideX, sprite1.y, sprite1.x, sprite1.y, sprite2)) {
-                        sprite1.x = slideX
-                    } else if (tileMap.possible(sprite1.x, slideY, sprite1.x, sprite1.y, sprite2)) {
-                        sprite1.y = slideY
+                    if (tileMap.possible(slideX, heros.y, heros.x, heros.y, canard)) {
+                        heros.x = slideX
+                    } else if (tileMap.possible(heros.x, slideY, heros.x, heros.y, canard)) {
+                        heros.y = slideY
                     }
                 }
             }
         }
-        sprite2.update()
+        canard.update()
         it.invalidate()
     }
 

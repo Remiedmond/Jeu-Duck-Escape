@@ -37,6 +37,11 @@ class HexTiledArea(private val sprite: SpriteSheet, private val data: TileMap) :
         return x to y
     }
 
+    fun getCoordXYCenter(i : Int, j : Int) : Pair<Float,Float>{
+        val (x,y) = getCoordXY(i,j)
+        return (x+w/2) to (y + h/2)
+    }
+
     fun getCoordIJ(x : Float, y : Float) : Pair<Int,Int>{
         val a = (2*x) / w
         val b = (4*y) / h

@@ -32,11 +32,10 @@ class EnemySprite(id : Int,
         if (target == null){ // Si pas de cible atteignable, on en cherche une
             val (i,j) = distanceMap.map.getCoordIJ(x,y)
             target = distanceMap.next(i to j)?.also { // calcule la direction vers la prochaine case
-                val (newX,newY) = distanceMap.map.getCoordXY(it.first,it.second)
+                val (newX,newY) = distanceMap.map.getCoordXYCenter(it.first,it.second)
                 dx = (newX-x)*speed
                 dy = (newY-y)*speed
             }
-
         }
         if (target != null){ // on se déplace
             x += dx

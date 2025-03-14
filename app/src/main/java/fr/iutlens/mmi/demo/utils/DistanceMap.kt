@@ -1,5 +1,6 @@
 package fr.iutlens.mmi.demo.utils
 
+import android.util.Log
 import fr.iutlens.mmi.demo.game.sprite.HexTiledArea
 import fr.iutlens.mmi.demo.game.sprite.Sprite
 import fr.iutlens.mmi.demo.game.sprite.TileMap
@@ -39,6 +40,7 @@ class DistanceMap(val map : HexTiledArea,
         val best =   list.minByOrNull { it.second } ?: return null
         val current = get(pos)
         if (current != null && best.second>current) return null
+        Log.d("next", pos.toString()+"->"+best.first.toString())
         return best.first
     }
 

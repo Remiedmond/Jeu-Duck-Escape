@@ -17,7 +17,9 @@ import kotlin.math.floor
  * @constructor Create empty Distance map
  */
 class DistanceMap(val map : HexTiledArea,
-                  val neighbor : (pos : Pair<Int,Int>, visit : (Pair<Int,Int>)-> Unit)-> Unit) {
+                  val neighbor : (pos : Pair<Int,Int>, visit : (Pair<Int,Int>)-> Unit)-> Unit,
+                  val valid : TileMap.(Int,Int) -> Boolean
+    ) {
     private val distance = mutableMapOf<Pair<Int,Int>,Int>()
 
     // Accès aux distance
@@ -67,8 +69,8 @@ class DistanceMap(val map : HexTiledArea,
 
         var current = mutableListOf<Pair<Int,Int>>()
         for(i in 0..<map.sizeX)
-            for(j in 0..map.sizeY)
-                if (map.bord(i,j)) {
+            for(j in 0..<map.sizeY)
+                if (map.bord(i,j) && map.valid(i,j)) {
                     val pos = i to j
                     distance[pos] = 0
                     current.add(pos)
@@ -140,4 +142,4 @@ fun TileMap.bord(i : Int, j : Int) : Boolean{
  * @receiver
  */
 fun HexTiledArea.distanceMap( valid : TileMap.(Int,Int) -> Boolean) =
-    DistanceMap(this,  this.neighbor(valid))
+    DistanceMap(this,  this.neighbor(valid), valid)

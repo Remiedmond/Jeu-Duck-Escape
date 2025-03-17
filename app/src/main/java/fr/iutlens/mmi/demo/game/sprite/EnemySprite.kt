@@ -25,7 +25,6 @@ class EnemySprite(id : Int,
     var dx = 0f
     var dy = 0f
     var progress = 0f
-    private var isBlocked = false
 
 
     override fun update() {
@@ -40,19 +39,10 @@ class EnemySprite(id : Int,
         if (target != null){ // on se déplace
             x += dx
             y += dy
-            val previousX = x
-            val previousY = y
             progress += speed
 
 
-            if (x == previousX && y == previousY) {
-                if (!isBlocked) {
-                    println("Enemy is blocked!")
-                    isBlocked = true
-                }
-            } else {
-                isBlocked = false
-            }
+
             if (progress>=1f) { // si on a atteint la prochaine case, il faudra recalculer la direction
                 progress = 0f
                 target = null

@@ -44,7 +44,19 @@ class DistanceMap(val map : HexTiledArea,
         return best.first
     }
 
+    override fun toString() : String{
+      var result = ""
 
+        for (j in 0..<map.sizeY) {
+            for (i in 0..<map.sizeX){
+                val value = distance.get(i to j)
+                result+= if (value == null) "x " else (value.toString(16))+" "
+            }
+            result += "\n"
+        }
+
+      return result
+    }
 
     /**
      * Update
@@ -68,13 +80,15 @@ class DistanceMap(val map : HexTiledArea,
             for(pos in current){
                 neighbor(pos){ n ->
                     if (n !in distance){
-                        distance[n] = d
+                         distance[n] = d
                         next.add(n)
                     }
                 }
             }
             current = next
         }
+
+        Log.d("Distance", toString())
     }
 
     init {

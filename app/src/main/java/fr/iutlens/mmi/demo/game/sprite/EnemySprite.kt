@@ -14,36 +14,48 @@ import kotlin.math.floor
  * @param x
  * @param y
  */
-class EnemySprite(id : Int,
-                  x : Float,
-                  y : Float,
+class EnemySprite(id: Int,
+                  x: Float,
+                  y: Float,
                   val distanceMap: DistanceMap,
-                  var speed: Float =0.1f
-) : BasicSprite(id,x,y) {
-
-    private var target : Pair<Int,Int>? = null
+                  var speed: Float = 0.1f) : BasicSprite(id, x, y) {
+    private var target: Pair<Int, Int>? = null
     var dx = 0f
     var dy = 0f
     var progress = 0f
 
+    /**
+     * Forces the enemy to move one tile immediately
+     */
+    fun forceMove() {
+        // Reset current movement if any
+        target = null
+        progress = 0f
+
+        // Find next position and move there immediately
+        val (i, j) = distanceMap.map.getCoordIJ(x, y)
+        distanceMap.next(i to j)?.let { nextPos ->
+            val (newX, newY) = distanceMap.map.getCoordXYCenter(nextPos.first, nextPos.second)
+            x = newX
+            y = newY
+        }
+    }
 
     override fun update() {
-        if (target == null){ // Si pas de cible atteignable, on en cherche une
-            val (i,j) = distanceMap.map.getCoordIJ(x,y)
+        if (target == null) { // Si pas de cible atteignable, on en cherche une
+            val (i, j) = distanceMap.map.getCoordIJ(x, y)
             target = distanceMap.next(i to j)?.also { // calcule la direction vers la prochaine case
-                val (newX,newY) = distanceMap.map.getCoordXYCenter(it.first,it.second)
-                dx = (newX-x)*speed
-                dy = (newY-y)*speed
+                val (newX, newY) = distanceMap.map.getCoordXYCenter(it.first, it.second)
+                dx = (newX - x) * speed
+                dy = (newY - y) * speed
             }
         }
-        if (target != null){ // on se déplace
+        if (target != null) { // on se déplace
             x += dx
             y += dy
             progress += speed
 
-
-
-            if (progress>=1f) { // si on a atteint la prochaine case, il faudra recalculer la direction
+            if (progress >= 1f) { // si on a atteint la prochaine case, il faudra recalculer la direction
                 progress = 0f
                 target = null
             }

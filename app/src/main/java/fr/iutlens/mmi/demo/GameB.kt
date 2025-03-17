@@ -69,9 +69,11 @@ fun makeGameB(): Game {
             if (map.contains(i to j)) {
                 map[i, j] = 1 - map[i, j]
                 distance.update()
+
+                // Le canard se déplace immédiatement d'une case
+                canard.forceMove()
             }
         }
-
     )
 
     game.animationDelayMs = 50
@@ -96,9 +98,10 @@ fun makeGameB(): Game {
                 }
             }
         }
-        canard.update()
+        // Pas de mouvement automatique du canard ici non plus
         it.invalidate()
     }
+
 
     return game
 }

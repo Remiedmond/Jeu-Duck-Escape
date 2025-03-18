@@ -70,24 +70,6 @@ fun makeGameB(onWin: (() -> Unit)? = null): Game {
                 map[i, j] = 1 - map[i, j]
                 distance.update()
                 canard.forceMove()
-
-                // Vérifie si le canard est bloqué après le mouvement forcé
-                val neighbors = listOf(
-                    i - 1 to j,
-                    i + 1 to j,
-                    i to j - 1,
-                    i to j + 1,
-                    i - 1 to j + 1,
-                    i + 1 to j - 1
-                )
-                val (canardI, canardJ) = tileMap.getCoordIJ(canard.x, canard.y)
-                val isTrapped = neighbors.all { (ni, nj) ->
-                    ni !in 0 until tileMap.sizeX || nj !in 0 until tileMap.sizeY || map[ni, nj] != 1
-                }
-
-                if (isTrapped) {
-                    onWin?.invoke()
-                }
             }
         }
     )

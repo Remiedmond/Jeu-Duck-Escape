@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -31,7 +32,7 @@ fun Joystick(modifier: Modifier,
              image : Int = R.drawable.pas,
              onChange: (JoystickPosition)->Unit){
 
-    Image( painterResource(id = image), null,modifier = modifier.aspectRatio(1f)
+    Image( painterResource(id = image), null,modifier = modifier.aspectRatio(0.5f).fillMaxSize()
         .pointerInput(key1 = onChange) {
             detectTapGestures(
                 onPress = {

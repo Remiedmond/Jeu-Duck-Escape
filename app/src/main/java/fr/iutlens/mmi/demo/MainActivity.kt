@@ -202,7 +202,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                Music(id = R.raw.jungle2)
+                Music(id = R.raw.musiquejeu)
             }
         }
     }

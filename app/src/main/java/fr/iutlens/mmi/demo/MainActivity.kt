@@ -36,6 +36,13 @@ val Digital7Font = FontFamily(
 
 )
 
+enum class GameState {
+    HOME,
+    TUTORIAL,
+    PLAYING,
+    WON,
+    LOSE
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -50,20 +57,31 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MyApplicationTheme {
-                var game by remember { mutableStateOf(makeGameB()) }
+                //var game by remember { mutableStateOf(makeGameB()) }
+                var gameState by remember { mutableStateOf(GameState.HOME) }
                 var gameStarted by remember { mutableStateOf(false) }
                 var gameOver by remember { mutableStateOf(false) }
                 var timeLeft by remember { mutableStateOf(30) }
                 var gameSession by remember { mutableStateOf(0) } // Identifiant unique pour chaque session de jeu
                 var showTutorial by remember { mutableStateOf(false) }
+                var game by remember { mutableStateOf(makeGameB{
+                    gameOver= false
+                    gameStarted = false
+                }) }
 
                 fun resetGame() {
-                    game = makeGameB()
+                    game = makeGameB{
+                        gameOver= true
+                        gameStarted = false
+                    }
                     gameStarted = true
                     gameOver = false
                     timeLeft = 30
                     gameSession++ // Changer la valeur déclenche LaunchedEffect
                 }
+
+
+
                 fun launchTutorial() {
                     showTutorial = true
                 }
@@ -90,7 +108,11 @@ class MainActivity : ComponentActivity() {
                             modifier = Modifier.align(Alignment.Center),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Text("Game Over", color = Color.Red)
+                            Image(
+                                painter = painterResource(id = R.drawable.over),
+                                contentDescription = "Game Over",
+
+                            )
                             Button(
                                 modifier = Modifier.padding(16.dp),
                                 onClick = { resetGame() }

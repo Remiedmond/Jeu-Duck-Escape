@@ -61,4 +61,6 @@
                 }
             }
         }
+
+        fun won() = distanceMap.get(distanceMap.map.getCoordIJ(x,y))==0
     }

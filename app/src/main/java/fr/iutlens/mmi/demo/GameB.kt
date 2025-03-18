@@ -59,7 +59,7 @@ fun HexTiledArea.isDuckSurrounded(duckSprite: EnemySprite): Boolean {
     }
 }
 
-fun makeGameB(onWin: (() -> Unit)? = null): Game {
+fun makeGameB(onLose: () -> Unit): Game {
     val map = """
         .o.........
         .....o.....
@@ -90,10 +90,11 @@ fun makeGameB(onWin: (() -> Unit)? = null): Game {
                 map[i, j] = 1 - map[i, j]
                 distance.update()
                 canard.forceMove()
+                if (canard.won()) onLose()
 
                 // Check if the duck is surrounded after placing a block
                 if (tileMap.isDuckSurrounded(canard)) {
-                    onWin?.invoke()
+                   // onWin?.invoke()
                 }
             }
         }
@@ -124,7 +125,7 @@ fun makeGameB(onWin: (() -> Unit)? = null): Game {
 
         // Check if duck is surrounded on every frame
         if (tileMap.isDuckSurrounded(canard)) {
-            onWin?.invoke()
+         //   onWin?.invoke()
         }
 
         it.invalidate()
@@ -139,7 +140,7 @@ fun GameBPreview() {
     LocalContext.current.loadSpritesheet(R.drawable.hex, 2, 1)
     LocalContext.current.loadSpritesheet(R.drawable.perso, 2, 1)
     LocalContext.current.loadSpritesheet(R.drawable.duck, 4, 1)
-    val game = makeGameB()
+    val game = makeGameB{}
     MyApplicationTheme {
         Box(Modifier.fillMaxSize()) {
             game.View(modifier = Modifier

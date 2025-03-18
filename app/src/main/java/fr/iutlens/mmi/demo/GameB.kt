@@ -39,6 +39,26 @@ fun HexTiledArea.possible(x: Float, y: Float, xOld: Float, yOld: Float, sprite2:
     return code == "o.".indexOf(".")
 }
 
+// Function to check if the duck is surrounded by blocks
+fun HexTiledArea.isDuckSurrounded(duckSprite: EnemySprite): Boolean {
+    val (duckI, duckJ) = this.getCoordIJ(duckSprite.x, duckSprite.y)
+
+    // Check all 6 directions in a hexagonal grid
+    val directions = listOf(
+        Pair(-1, 0), Pair(-1, 1), Pair(0, 1),
+        Pair(1, 0), Pair(1, -1), Pair(0, -1)
+    )
+
+    // Check if all surrounding tiles are blocked (either by walls or obstacles)
+    return directions.all { (di, dj) ->
+        val ni = duckI + di
+        val nj = duckJ + dj
+
+        // Check if the position is out of bounds or has an obstacle
+        ni !in 0..<sizeX || nj !in 0..<sizeY || get(ni, nj) == "o.".indexOf("o")
+    }
+}
+
 fun makeGameB(onWin: (() -> Unit)? = null): Game {
     val map = """
         .o.........
@@ -70,6 +90,11 @@ fun makeGameB(onWin: (() -> Unit)? = null): Game {
                 map[i, j] = 1 - map[i, j]
                 distance.update()
                 canard.forceMove()
+
+                // Check if the duck is surrounded after placing a block
+                if (tileMap.isDuckSurrounded(canard)) {
+                    onWin?.invoke()
+                }
             }
         }
     )
@@ -96,6 +121,12 @@ fun makeGameB(onWin: (() -> Unit)? = null): Game {
                 }
             }
         }
+
+        // Check if duck is surrounded on every frame
+        if (tileMap.isDuckSurrounded(canard)) {
+            onWin?.invoke()
+        }
+
         it.invalidate()
     }
 

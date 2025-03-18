@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import fr.iutlens.mmi.demo.utils.Music.mute
@@ -23,6 +24,18 @@ import fr.iutlens.mmi.demo.utils.Music
 import fr.iutlens.mmi.demo.utils.loadImage
 import fr.iutlens.mmi.demo.utils.loadSound
 import fr.iutlens.mmi.demo.utils.loadSpritesheet
+
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+
+val Digital7Font = FontFamily(
+    Font(R.font.digital_7, FontWeight.Normal),
+    Font(R.font.digital_7,FontWeight.Medium),
+
+)
+
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -126,7 +139,7 @@ class MainActivity : ComponentActivity() {
                         ) {
                             Image(
                                 painter = painterResource(id = R.drawable.put),
-                                contentDescription = "Retour à l'accueil",
+                                contentDescription = "Posage de Bloc",
                                 modifier = Modifier
                                     .size(50.dp)
                                     .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
@@ -134,10 +147,25 @@ class MainActivity : ComponentActivity() {
                         }
 
                         Text(
-                            "Time left: $timeLeft sec",
-                            color = Color.White,
+                            "Temps restant: $timeLeft sec",
+                            color= Color(0xFF915233),
+                            style = TextStyle( fontSize = 24.sp, fontFamily = Digital7Font, fontWeight = FontWeight.Normal // Changez selon le style voulu
+                            ),
                             modifier = Modifier.align(Alignment.TopCenter)
                         )
+
+                            Image(
+                                painter = painterResource(id = R.drawable.full),
+                                contentDescription = "Vie restante",
+                                modifier = Modifier.size(40.dp).align(Alignment.TopCenter).padding(top = 15.dp, start = 20.dp)
+                            )
+
+                            Image(
+                                painter = painterResource(id = R.drawable.broken),
+                                contentDescription = "Vie perdue",
+                                modifier = Modifier.size(40.dp).align(Alignment.TopCenter).padding(top = 15.dp, end = 20.dp)
+                            )
+
                     } else if (showTutorial) {
                         Box(
                             modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.8f)),
@@ -165,10 +193,14 @@ class MainActivity : ComponentActivity() {
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Button(
-                                    modifier = Modifier.padding(16.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
                                     onClick = { resetGame() }
                                 ) {
-                                    Text(text = "Start", color = Color.White)
+                                    Image(
+                                        painter = painterResource(id = R.drawable.play), // Replace with your tutorial image resource
+                                        contentDescription = "Commencer",
+
+                                    )
                                 }
                                 Button(
                                     modifier = Modifier.padding(16.dp),
@@ -183,8 +215,7 @@ class MainActivity : ComponentActivity() {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .align(Alignment.TopEnd)
-                            .padding(16.dp),
+                            .align(Alignment.TopEnd),
                         horizontalArrangement = Arrangement.End
                     ) {
                         Button(

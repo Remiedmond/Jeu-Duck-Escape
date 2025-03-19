@@ -59,21 +59,27 @@ fun HexTiledArea.isDuckSurrounded(duckSprite: EnemySprite): Boolean {
     }
 }
 
-fun makeGameB(onLose: () -> Unit): Game {
-    val map = """
-        .o.........
-        .....o.....
-        .o.......o.
-        ..o....o...
-        ......o....
-        ......o....
-        .o.........
-        .....o.....
-        .o.......o.
-        ..o....o...
-        ......o....
-        ......o....
-        """.trimIndent().toMutableTileMap("o.")
+    fun makeGameB(onGameEnd: (Boolean) -> Unit): Game {
+        fun generateRandomMap(rows: Int, cols: Int, blockCount: Int = 20): String {
+            val totalCells = rows * cols
+            require(blockCount <= totalCells) { "Trop de blocs pour la taille de la map." }
+
+            // Création d'une liste avec 'o' * blockCount et '.' pour le reste
+            val cells = MutableList(totalCells) { '.' }
+            repeat(blockCount) {
+                var index: Int
+                do {
+                    index = (0 until totalCells).random()
+                } while (cells[index] == 'o')
+                cells[index] = 'o'
+            }
+
+            // Formater la liste en lignes
+            return cells.chunked(cols).joinToString("\n") { it.joinToString("") }
+        }
+        val mapString = generateRandomMap(12, 11, 20).trimIndent()
+        val map = mapString.toMutableTileMap("o.")
+
 
     val tileMap = R.drawable.hex.hexTiledArea(map)
     val distance = tileMap.distanceMap{ i,j -> get(i,j) == 1}
@@ -90,12 +96,8 @@ fun makeGameB(onLose: () -> Unit): Game {
                 map[i, j] = 1 - map[i, j]
                 distance.update()
                 canard.forceMove()
-                if (canard.won()) onLose()
-
-                // Check if the duck is surrounded after placing a block
-                if (tileMap.isDuckSurrounded(canard)) {
-                   // onWin?.invoke()
-                }
+                if (canard.won()) onGameEnd(false)
+                if (canard.lose()) onGameEnd(true)
             }
         }
     )

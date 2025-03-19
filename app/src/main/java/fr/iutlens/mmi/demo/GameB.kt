@@ -1,5 +1,7 @@
 package fr.iutlens.mmi.demo
 
+import android.app.Activity
+import android.content.pm.ActivityInfo
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -144,6 +146,7 @@ fun GameBPreview() {
     LocalContext.current.loadSpritesheet(R.drawable.duck, 4, 1)
     val game = makeGameB{}
     MyApplicationTheme {
+        (LocalContext.current as Activity).requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         Box(Modifier.fillMaxSize()) {
             game.View(modifier = Modifier
                 .fillMaxSize()

@@ -29,6 +29,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
+
+
 val Digital7Font = FontFamily(
     Font(R.font.digital_7, FontWeight.Normal),
     Font(R.font.digital_7, FontWeight.Medium)
@@ -164,7 +166,7 @@ class MainActivity : ComponentActivity() {
 
                             Joystick(
                                 modifier = Modifier
-                                    .size(100.dp)
+                                    .size(150.dp)
                                     .align(Alignment.BottomStart)
                                     .padding(16.dp)
                             ) { game.joystickPosition = it }

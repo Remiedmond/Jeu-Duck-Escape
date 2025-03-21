@@ -2,6 +2,7 @@ package fr.iutlens.mmi.demo
 
 import android.app.Activity
 import android.content.pm.ActivityInfo
+import android.graphics.RectF
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,6 +21,7 @@ import fr.iutlens.mmi.demo.game.sprite.EnemySprite
 import fr.iutlens.mmi.demo.game.sprite.HexTiledArea
 import fr.iutlens.mmi.demo.game.sprite.contains
 import fr.iutlens.mmi.demo.game.sprite.hexTiledArea
+import fr.iutlens.mmi.demo.game.sprite.mutableSpriteListOf
 import fr.iutlens.mmi.demo.game.sprite.spriteListOf
 import fr.iutlens.mmi.demo.game.sprite.toMutableTileMap
 import fr.iutlens.mmi.demo.game.transform.Constraint
@@ -61,6 +63,15 @@ fun HexTiledArea.isDuckSurrounded(duckSprite: EnemySprite): Boolean {
     }
 }
 
+// ça c'est la function qui permet de savoir si il y a collision entre deux sprites
+fun checkCollision(sprite1: BasicSprite, sprite2: BasicSprite): Boolean {
+    return RectF.intersects(sprite1.boundingBox, sprite2.boundingBox)
+}
+// C'est la function qui ce déclenche quand il y a collision entre le héros et un bonus
+fun triggerBonusEffect(bonus: BasicSprite, enemy: EnemySprite) {
+    enemy.freeze(4000)
+}
+
     fun makeGameB(onGameEnd: (Boolean) -> Unit): Game {
         fun generateRandomMap(rows: Int, cols: Int, blockCount: Int = 20): String {
             val totalCells = rows * cols
@@ -87,10 +98,39 @@ fun HexTiledArea.isDuckSurrounded(duckSprite: EnemySprite): Boolean {
     val distance = tileMap.distanceMap{ i,j -> get(i,j) == 1}
     val heros = BasicSprite(R.drawable.perso, 6f * tileMap.w, 3f * tileMap.h)
     val canard = EnemySprite(R.drawable.duck, 5f * tileMap.w, 5f * tileMap.h, distanceMap = distance, speed = 0.05f)
+    // Ici on génére le bonus en utilisant la méthode hexTiledArea puis on le limite à la taille de la zone de jeu et on l'empêche de se générer sur des blocs
+    val vers = mutableSpriteListOf<BasicSprite>()
+        repeat(1) {
+            var x: Float
+            var y: Float
+            var attempts = 0
+            val maxAttempts = 100
 
-    val game = Game(
+            do {
+                x = (tileMap.sizeX * Math.random()).toFloat() * tileMap.w
+                y = (tileMap.sizeY * Math.random()).toFloat() * tileMap.h
+                val (i, j) = tileMap.getCoordIJ(x, y)
+                attempts++
+            } while (
+                (!tileMap.possible(x, y, x, y, canard) || map[i, j] == 0)
+                && attempts < maxAttempts
+            )
+
+            if (attempts < maxAttempts) {
+                val newSprite = BasicSprite(
+                    R.drawable.vers,
+                    x,
+                    y
+                )
+                vers.add(newSprite)
+            }
+        }
+
+
+
+        val game = Game(
         background = tileMap,
-        spriteList = spriteListOf(heros, canard),
+        spriteList = spriteListOf(heros, canard, vers),
         transform = GenericTransform(Constraint.Fill(tileMap)),
         onAction = {
             val (i, j) = tileMap.getCoordIJ(heros.x, heros.y)
@@ -126,15 +166,24 @@ fun HexTiledArea.isDuckSurrounded(duckSprite: EnemySprite): Boolean {
                 }
             }
         }
+        // Ici on vérifie s'il y a collision entre le héros et les duckBlocks
+        val toRemove = mutableListOf<BasicSprite>()
+        vers.forEach { duckBlock ->
+            if (checkCollision(heros, duckBlock)) {
+                toRemove += duckBlock
+                triggerBonusEffect(duckBlock, canard)
+                return@forEach
+            }
+        }
+        vers.removeAll(toRemove)
 
         // Check if duck is surrounded on every frame
         if (tileMap.isDuckSurrounded(canard)) {
          //   onWin?.invoke()
         }
-
         it.invalidate()
     }
-
+        canard.forceMove()
     return game
 }
 
@@ -143,6 +192,7 @@ fun HexTiledArea.isDuckSurrounded(duckSprite: EnemySprite): Boolean {
 fun GameBPreview() {
     LocalContext.current.loadSpritesheet(R.drawable.hex, 2, 1)
     LocalContext.current.loadSpritesheet(R.drawable.perso, 2, 1)
+    LocalContext.current.loadSpritesheet(R.drawable.vers, 1, 1)
     LocalContext.current.loadSpritesheet(R.drawable.duck, 4, 1)
     val game = makeGameB{}
     MyApplicationTheme {

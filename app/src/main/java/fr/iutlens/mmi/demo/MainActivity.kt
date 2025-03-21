@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
@@ -53,6 +54,8 @@ class MainActivity : ComponentActivity() {
         loadSpritesheet(R.drawable.perso, 3, 1)
         loadSpritesheet(R.drawable.hex, 2, 1)
         loadSpritesheet(R.drawable.duck, 4, 1)
+        loadSpritesheet(R.drawable.vers, 1, 1)
+
         loadSound(R.raw.message)
 
         setContent {

@@ -23,11 +23,31 @@
             var dx = 0f
             var dy = 0f
             var progress = 0f
+            var isFrozen = false
+            private var freezeEndTime: Long = 0L
+
+            fun freeze(durationMillis: Long) {
+                isFrozen = true
+                freezeEndTime = System.currentTimeMillis() + durationMillis
+            }
+
+            private fun checkFreeze() {
+                if (isFrozen && System.currentTimeMillis() >= freezeEndTime) {
+                    isFrozen = false
+                }
+            }
+
 
             /**
              * Forces the enemy to move one tile immediately
              */
             fun forceMove() {
+                checkFreeze()
+                if (isFrozen) {
+                    return
+                }
+                checkFreeze()
+
                 // Reset current movement if any
                 target = null
                 progress = 0f
@@ -42,6 +62,10 @@
             }
 
             override fun update() {
+                checkFreeze()
+                if (isFrozen) {
+                    return
+                }
                 if (target == null) { // Si pas de cible atteignable, on en cherche une
                     val (i, j) = distanceMap.map.getCoordIJ(x, y)
                     target = distanceMap.next(i to j)?.also { // calcule la direction vers la prochaine case

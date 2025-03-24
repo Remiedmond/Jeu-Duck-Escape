@@ -12,25 +12,24 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
-import fr.iutlens.mmi.demo.utils.Music.mute
-import fr.iutlens.mmi.demo.ui.theme.MyApplicationTheme
-import fr.iutlens.mmi.demo.utils.Music
-import fr.iutlens.mmi.demo.utils.loadImage
-import fr.iutlens.mmi.demo.utils.loadSound
-import fr.iutlens.mmi.demo.utils.loadSpritesheet
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
-
+import kotlinx.coroutines.delay
+import fr.iutlens.mmi.demo.utils.Music
+import fr.iutlens.mmi.demo.utils.Music.mute
+import fr.iutlens.mmi.demo.ui.theme.MyApplicationTheme
+import fr.iutlens.mmi.demo.utils.loadImage
+import fr.iutlens.mmi.demo.utils.loadSound
+import fr.iutlens.mmi.demo.utils.loadSpritesheet
+import androidx.compose.animation.core.*
 
 val Digital7Font = FontFamily(
     Font(R.font.digital_7, FontWeight.Normal),
@@ -61,7 +60,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MyApplicationTheme {
                 var gameState by remember { mutableStateOf(GameState.HOME) }
-                var timeLeft by remember { mutableStateOf(30) }
+                var timeLeft by remember { mutableStateOf(45) }
                 var gameSession by remember { mutableStateOf(0) }
 
                 var game by remember {
@@ -72,13 +71,12 @@ class MainActivity : ComponentActivity() {
                     )
                 }
 
-
                 fun resetGame() {
                     game = makeGameB { won ->
                         gameState = if (won) GameState.WON else GameState.LOSE
                     }
                     gameState = GameState.HOME
-                    timeLeft = 30
+                    timeLeft = 45
                     gameSession++
                 }
 
@@ -86,6 +84,20 @@ class MainActivity : ComponentActivity() {
                     gameState = GameState.TUTORIAL
                 }
 
+                // Clignotement du texte si temps <= 5 sec
+                val isCritical = timeLeft <= 5
+                val infiniteTransition = rememberInfiniteTransition(label = "blinkTransition")
+                val alpha by infiniteTransition.animateFloat(
+                    initialValue = if (isCritical) 1f else 1f,
+                    targetValue = if (isCritical) 0f else 1f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(500, easing = LinearEasing),
+                        repeatMode = RepeatMode.Reverse
+                    ),
+                    label = "alphaAnimation"
+                )
+                val textColor = if (isCritical) Color.Red else Color.White
+                // Décompte du temps en mode PLAYING
                 LaunchedEffect(gameSession) {
                     if (gameState == GameState.PLAYING) {
                         while (timeLeft > 0) {
@@ -136,7 +148,8 @@ class MainActivity : ComponentActivity() {
 
                         GameState.TUTORIAL -> {
                             Box(
-                                modifier = Modifier.fillMaxSize()
+                                modifier = Modifier
+                                    .fillMaxSize()
                                     .background(Color.Black.copy(alpha = 0.8f)),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -202,20 +215,22 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
 
+                            // Texte du temps avec clignotement
                             Text(
-                                "Temps restant: $timeLeft sec",
-                                color = Color(0xFF915233),
+                                text = "Temps restant: $timeLeft sec",
+                                color = textColor,
                                 style = TextStyle(
                                     fontSize = 24.sp,
                                     fontFamily = Digital7Font,
                                     fontWeight = FontWeight.Normal
                                 ),
                                 modifier = Modifier
+                                    .alpha(if (isCritical) alpha else 1f)
                                     .align(Alignment.TopCenter)
                                     .padding(top = 10.dp)
                             )
 
-                            // Vies affichées à gauche et à droite
+                            // Vies affichées
                             Image(
                                 painter = painterResource(id = R.drawable.full),
                                 contentDescription = "Vie restante",
@@ -246,7 +261,8 @@ class MainActivity : ComponentActivity() {
                                 )
                                 Button(
                                     modifier = Modifier.padding(16.dp),
-                                    onClick = { resetGame()
+                                    onClick = {
+                                        resetGame()
                                         gameState = GameState.PLAYING
                                     }
                                 ) {
@@ -262,11 +278,12 @@ class MainActivity : ComponentActivity() {
                             ) {
                                 Image(
                                     painter = painterResource(id = R.drawable.gagne),
-                                    contentDescription = "Game Over"
+                                    contentDescription = "Victoire"
                                 )
                                 Button(
                                     modifier = Modifier.padding(16.dp),
-                                    onClick = { resetGame()
+                                    onClick = {
+                                        resetGame()
                                         gameState = GameState.PLAYING
                                     }
                                 ) {
@@ -276,6 +293,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
+                    // Bouton mute
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()

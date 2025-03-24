@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fr.iutlens.mmi.demo.game.Game
+import fr.iutlens.mmi.demo.game.sprite.ArrayTileMap
 import fr.iutlens.mmi.demo.game.sprite.BasicSprite
 import fr.iutlens.mmi.demo.game.sprite.EnemySprite
 import fr.iutlens.mmi.demo.game.sprite.HexTiledArea
@@ -72,6 +73,32 @@ fun triggerBonusEffect(bonus: BasicSprite, enemy: EnemySprite) {
     enemy.freeze(4000)
 }
 
+fun randomBlockBonusEffect(tileMap: HexTiledArea, map: ArrayTileMap) {
+    // Liste des positions valides où des blocs peuvent être placés
+    val validPositions = mutableListOf<Pair<Int, Int>>()
+
+    // Parcourir toutes les cases pour trouver celles qui sont des herbes
+    for (i in 0 until tileMap.sizeX) {
+        for (j in 0 until tileMap.sizeY) {
+            if (tileMap.get(i, j) == "o.".indexOf(".")) {
+                validPositions.add(i to j)
+            }
+        }
+    }
+
+    // Mélanger les positions pour les rendre aléatoires
+    validPositions.shuffle()
+
+    // Placer les blocs sur les 3 premières positions disponibles
+    validPositions.take(3).forEach { (i, j) ->
+        map[i, j] = "o.".indexOf("o") // Remplacement de l'herbe par un bloc
+    }
+
+    // Mettre à jour la carte
+    tileMap.distanceMap { i, j -> map[i, j] == 1 }.update()
+}
+
+
     fun makeGameB(onGameEnd: (Boolean) -> Unit): Game {
         fun generateRandomMap(rows: Int, cols: Int, blockCount: Int = 20): String {
             val totalCells = rows * cols
@@ -126,11 +153,40 @@ fun triggerBonusEffect(bonus: BasicSprite, enemy: EnemySprite) {
             }
         }
 
+        val bois =  mutableSpriteListOf<BasicSprite>()
+        repeat(1) {
+            var x: Float
+            var y: Float
+            var attempts = 0
+            val maxAttempts = 100
+
+            do {
+                x = (tileMap.sizeX * Math.random()).toFloat() * tileMap.w
+                y = (tileMap.sizeY * Math.random()).toFloat() * tileMap.h
+                val (i, j) = tileMap.getCoordIJ(x, y)
+                attempts++
+            } while (
+                (!tileMap.possible(x, y, x, y, canard) || map[i, j] == 0)
+                && attempts < maxAttempts
+            )
+
+            if (attempts < maxAttempts) {
+                val newSprite = BasicSprite(
+                    R.drawable.bois,
+                    x,
+                    y
+                )
+                bois.add(newSprite)
+            }
+        }
+
+
+
 
 
         val game = Game(
         background = tileMap,
-        spriteList = spriteListOf(heros, canard, vers),
+        spriteList = spriteListOf(heros, canard, vers, bois),
         transform = GenericTransform(Constraint.Fill(tileMap)),
         onAction = {
             val (i, j) = tileMap.getCoordIJ(heros.x, heros.y)
@@ -177,6 +233,18 @@ fun triggerBonusEffect(bonus: BasicSprite, enemy: EnemySprite) {
         }
         vers.removeAll(toRemove)
 
+        val removebonus2 = mutableListOf<BasicSprite>()
+        bois.forEach { bonus ->
+            if (checkCollision(heros, bonus)) {
+                removebonus2 += bonus
+                randomBlockBonusEffect(tileMap, map)
+                return@forEach
+            }
+        }
+
+        bois.removeAll(removebonus2)
+
+
         // Check if duck is surrounded on every frame
         if (tileMap.isDuckSurrounded(canard)) {
          //   onWin?.invoke()
@@ -193,6 +261,7 @@ fun GameBPreview() {
     LocalContext.current.loadSpritesheet(R.drawable.hex, 2, 1)
     LocalContext.current.loadSpritesheet(R.drawable.perso, 2, 1)
     LocalContext.current.loadSpritesheet(R.drawable.vers, 1, 1)
+    LocalContext.current.loadSpritesheet(R.drawable.bois, 1, 1)
     LocalContext.current.loadSpritesheet(R.drawable.duck, 4, 1)
     val game = makeGameB{}
     MyApplicationTheme {

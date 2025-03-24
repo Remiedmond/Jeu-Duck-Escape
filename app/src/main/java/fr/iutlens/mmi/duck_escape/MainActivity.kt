@@ -1,8 +1,10 @@
 package fr.iutlens.mmi.duck_escape
 
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -29,6 +31,11 @@ import fr.iutlens.mmi.duck_escape.ui.theme.MyApplicationTheme
 import fr.iutlens.mmi.duck_escape.utils.loadSound
 import fr.iutlens.mmi.duck_escape.utils.loadSpritesheet
 import androidx.compose.animation.core.*
+import androidx.compose.ui.platform.LocalContext
+import coil.compose.AsyncImage
+import coil.decode.ImageDecoderDecoder
+import coil.request.ImageRequest
+import coil.ImageLoader
 
 val Digital7Font = FontFamily(
     Font(R.font.digital_7, FontWeight.Normal),
@@ -44,6 +51,7 @@ enum class GameState {
 }
 
 class MainActivity : ComponentActivity() {
+    @RequiresApi(Build.VERSION_CODES.P)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -84,7 +92,7 @@ class MainActivity : ComponentActivity() {
                     gameState = GameState.TUTORIAL
                 }
 
-                // Clignotement du texte si temps <= 5 sec
+
                 val isCritical = timeLeft <= 5
                 val infiniteTransition = rememberInfiniteTransition(label = "blinkTransition")
                 val alpha by infiniteTransition.animateFloat(
@@ -109,9 +117,13 @@ class MainActivity : ComponentActivity() {
                 }
 
                 Box(Modifier.fillMaxSize()) {
-                    Image(
-                        painter = painterResource(id = R.drawable.ferme),
-                        contentDescription = "Background Image",
+
+                    AsyncImage(
+                        model = ImageRequest.Builder(LocalContext.current)
+                            .data(R.drawable.fond)
+                            .decoderFactory(ImageDecoderDecoder.Factory())
+                            .build(),
+                        contentDescription = "Background GIF",
                         modifier = Modifier.fillMaxSize()
                     )
 
@@ -168,87 +180,100 @@ class MainActivity : ComponentActivity() {
                         }
 
                         GameState.PLAYING -> {
-                            game.View(modifier = Modifier.fillMaxSize())
+                            Image(
+                                painter = painterResource(id = R.drawable.ferme),
+                                contentDescription = "Image de background",
+                                modifier = Modifier
+                                    .fillMaxSize()
+                            )
 
-                            game.padAction?.let { action ->
-                                Pad(
-                                    Modifier
-                                        .size(200.dp)
+                                // Vue du jeu
+                                game.View(modifier = Modifier.fillMaxSize())
+
+                                // Actions et éléments supplémentaires
+                                game.padAction?.let { action ->
+                                    Pad(
+                                        Modifier
+                                            .size(200.dp)
+                                            .align(Alignment.BottomStart)
+                                            .padding(16.dp),
+                                        action = action
+                                    )
+                                }
+
+                                Joystick(
+                                    modifier = Modifier
+                                        .size(150.dp)
                                         .align(Alignment.BottomStart)
-                                        .padding(16.dp),
-                                    action = action
-                                )
-                            }
+                                        .padding(16.dp)
+                                ) { game.joystickPosition = it }
 
-                            Joystick(
-                                modifier = Modifier
-                                    .size(150.dp)
-                                    .align(Alignment.BottomStart)
-                                    .padding(16.dp)
-                            ) { game.joystickPosition = it }
+                                // Bouton Retour
+                                Button(
+                                    modifier = Modifier.align(Alignment.TopStart),
+                                    onClick = { gameState = GameState.HOME },
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)
+                                ) {
+                                    Image(
+                                        painter = painterResource(id = R.drawable.home),
+                                        contentDescription = "Retour à l'accueil",
+                                        modifier = Modifier
+                                            .size(50.dp)
+                                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+                                    )
+                                }
 
-                            Button(
-                                modifier = Modifier.align(Alignment.TopStart),
-                                onClick = { gameState = GameState.HOME },
-                                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)
-                            ) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.home),
-                                    contentDescription = "Retour à l'accueil",
+                                // Bouton Posage de Bloc
+                                Button(
+                                    modifier = Modifier.align(Alignment.BottomEnd),
+                                    onClick = { game.onAction?.invoke(game) },
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)
+                                ) {
+                                    Image(
+                                        painter = painterResource(id = R.drawable.put),
+                                        contentDescription = "Posage de Bloc",
+                                        modifier = Modifier
+                                            .size(50.dp)
+                                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+                                    )
+                                }
+
+                                // Texte du temps
+                                Text(
+                                    text = "Temps restant: $timeLeft sec",
+                                    color = textColor,
+                                    style = TextStyle(
+                                        fontSize = 24.sp,
+                                        fontFamily = Digital7Font,
+                                        fontWeight = FontWeight.Normal
+                                    ),
                                     modifier = Modifier
-                                        .size(50.dp)
-                                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+                                        .alpha(if (isCritical) alpha else 1f)
+                                        .align(Alignment.TopCenter)
+                                        .padding(top = 10.dp)
                                 )
-                            }
 
-                            Button(
-                                modifier = Modifier.align(Alignment.BottomEnd),
-                                onClick = { game.onAction?.invoke(game) },
-                                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)
-                            ) {
+                                // Vies affichées
                                 Image(
-                                    painter = painterResource(id = R.drawable.put),
-                                    contentDescription = "Posage de Bloc",
+                                    painter = painterResource(id = R.drawable.full),
+                                    contentDescription = "Vie restante",
                                     modifier = Modifier
-                                        .size(50.dp)
-                                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+                                        .size(40.dp)
+                                        .align(Alignment.TopStart)
+                                        .padding(15.dp)
+                                )
+
+                                Image(
+                                    painter = painterResource(id = R.drawable.broken),
+                                    contentDescription = "Vie perdue",
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .align(Alignment.TopEnd)
+                                        .padding(15.dp)
                                 )
                             }
 
-                            // Texte du temps avec clignotement
-                            Text(
-                                text = "Temps restant: $timeLeft sec",
-                                color = textColor,
-                                style = TextStyle(
-                                    fontSize = 24.sp,
-                                    fontFamily = Digital7Font,
-                                    fontWeight = FontWeight.Normal
-                                ),
-                                modifier = Modifier
-                                    .alpha(if (isCritical) alpha else 1f)
-                                    .align(Alignment.TopCenter)
-                                    .padding(top = 10.dp)
-                            )
 
-                            // Vies affichées
-                            Image(
-                                painter = painterResource(id = R.drawable.full),
-                                contentDescription = "Vie restante",
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .align(Alignment.TopStart)
-                                    .padding(15.dp)
-                            )
-
-                            Image(
-                                painter = painterResource(id = R.drawable.broken),
-                                contentDescription = "Vie perdue",
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .align(Alignment.TopEnd)
-                                    .padding(15.dp)
-                            )
-                        }
 
                         GameState.LOSE -> {
                             Column(

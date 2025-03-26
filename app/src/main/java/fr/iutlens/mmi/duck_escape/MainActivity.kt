@@ -31,6 +31,8 @@ import fr.iutlens.mmi.duck_escape.ui.theme.MyApplicationTheme
 import fr.iutlens.mmi.duck_escape.utils.loadSound
 import fr.iutlens.mmi.duck_escape.utils.loadSpritesheet
 import androidx.compose.animation.core.*
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import coil.compose.AsyncImage
@@ -185,97 +187,139 @@ class MainActivity : ComponentActivity() {
                             Image(
                                 painter = painterResource(id = R.drawable.fond_plateau),
                                 contentDescription = "Image de background",
-                                modifier = Modifier
-                                    .fillMaxSize(),
+                                modifier = Modifier.fillMaxSize(),
                                 contentScale = ContentScale.Crop
-
                             )
 
-                                // Vue du jeu
-                                game.View(modifier = Modifier.fillMaxSize())
+                            // Vue du jeu
+                            game.View(modifier = Modifier.fillMaxSize())
 
-                                // Actions et éléments supplémentaires
-                                game.padAction?.let { action ->
-                                    Pad(
-                                        Modifier
-                                            .size(200.dp)
-                                            .align(Alignment.BottomStart)
-                                            .padding(16.dp),
-                                        action = action
-                                    )
-                                }
-
-                                Joystick(
-                                    modifier = Modifier
-                                        .size(150.dp)
+                            // Actions et éléments supplémentaires
+                            game.padAction?.let { action ->
+                                Pad(
+                                    Modifier
+                                        .size(200.dp)
                                         .align(Alignment.BottomStart)
-                                        .padding(16.dp)
-                                ) { game.joystickPosition = it }
-
-                                // Bouton Retour
-                                Button(
-                                    modifier = Modifier.align(Alignment.TopStart),
-                                    onClick = { gameState = GameState.HOME },
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)
-                                ) {
-                                    Image(
-                                        painter = painterResource(id = R.drawable.home),
-                                        contentDescription = "Retour à l'accueil",
-                                        modifier = Modifier
-                                            .size(50.dp)
-                                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
-                                    )
-                                }
-
-                                // Bouton Posage de Bloc
-                                Button(
-                                    modifier = Modifier.align(Alignment.BottomEnd),
-                                    onClick = { game.onAction?.invoke(game) },
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)
-                                ) {
-                                    Image(
-                                        painter = painterResource(id = R.drawable.put),
-                                        contentDescription = "Posage de Bloc",
-                                        modifier = Modifier
-                                            .size(50.dp)
-                                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
-                                    )
-                                }
-
-                                // Texte du temps
-                                Text(
-                                    text = "Temps restant: $timeLeft sec",
-                                    color = textColor,
-                                    style = TextStyle(
-                                        fontSize = 24.sp,
-                                        fontFamily = Digital7Font,
-                                        fontWeight = FontWeight.Normal
-                                    ),
-                                    modifier = Modifier
-                                        .alpha(if (isCritical) alpha else 1f)
-                                        .align(Alignment.TopCenter)
-                                        .padding(top = 10.dp)
-                                )
-
-                                // Vies affichées
-                                Image(
-                                    painter = painterResource(id = R.drawable.full),
-                                    contentDescription = "Vie restante",
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .align(Alignment.TopStart)
-                                        .padding(15.dp)
-                                )
-
-                                Image(
-                                    painter = painterResource(id = R.drawable.broken),
-                                    contentDescription = "Vie perdue",
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .align(Alignment.TopEnd)
-                                        .padding(15.dp)
+                                        .padding(16.dp),
+                                    action = action
                                 )
                             }
+
+                            Joystick(
+                                modifier = Modifier
+                                    .size(150.dp)
+                                    .align(Alignment.BottomStart)
+                                    .padding(16.dp)
+                            ) { game.joystickPosition = it }
+
+                            // Bouton Retour
+                            Button(
+                                modifier = Modifier.align(Alignment.TopStart),
+                                onClick = { gameState = GameState.HOME },
+                                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)
+                            ) {
+                                Image(
+                                    painter = painterResource(id = R.drawable.home),
+                                    contentDescription = "Retour à l'accueil",
+                                    modifier = Modifier
+                                        .size(50.dp)
+                                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+                                )
+                            }
+
+                            // Bouton Posage de Bloc
+                            Button(
+                                modifier = Modifier.align(Alignment.BottomEnd),
+                                onClick = { game.onAction?.invoke(game) },
+                                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)
+                            ) {
+                                Image(
+                                    painter = painterResource(id = R.drawable.put),
+                                    contentDescription = "Posage de Bloc",
+                                    modifier = Modifier
+                                        .size(50.dp)
+                                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+                                )
+                            }
+
+                            // Texte du temps
+                            Text(
+                                text = "Temps restant: $timeLeft sec",
+                                color = textColor,
+                                style = TextStyle(
+                                    fontSize = 24.sp,
+                                    fontFamily = Digital7Font,
+                                    fontWeight = FontWeight.Normal
+                                ),
+                                modifier = Modifier
+                                    .alpha(if (isCritical) alpha else 1f)
+                                    .align(Alignment.TopCenter)
+                                    .padding(top = 10.dp)
+                            )
+
+                            // Vies affichées
+                            Image(
+                                painter = painterResource(id = R.drawable.full),
+                                contentDescription = "Vie restante",
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .align(Alignment.TopStart)
+                                    .padding(15.dp)
+                            )
+
+                            Image(
+                                painter = painterResource(id = R.drawable.broken),
+                                contentDescription = "Vie perdue",
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .align(Alignment.TopEnd)
+                                    .padding(15.dp)
+                            )
+
+                            // MENU BURGER
+                            var showMenu by remember { mutableStateOf(false) }
+                            var isPaused by remember { mutableStateOf(false) }
+
+                            Box(modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)) {
+                                Button(
+                                    onClick = { showMenu = !showMenu },
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)
+                                ) {
+                                    Image(
+                                        painter = painterResource(id = R.drawable.setting),
+                                        contentDescription = "Menu",
+                                        modifier = Modifier.size(50.dp)
+                                    )
+                                }
+
+                                DropdownMenu(
+                                    expanded = showMenu,
+                                    onDismissRequest = { showMenu = false }
+                                ) {
+                                    DropdownMenuItem(
+                                        text = { Text("Son") },
+                                        onClick = {
+                                            mute = !mute
+                                            showMenu = false
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(if (isPaused) "Reprendre" else "Pause") },
+                                        leadingIcon = {
+                                            Image(
+                                                painter = painterResource(id = if (isPaused) R.drawable.playy else R.drawable.pause),
+                                                contentDescription = if (isPaused) "Reprendre" else "Pause",
+                                                modifier = Modifier.size(24.dp)
+                                            )
+                                        },
+                                        onClick = {
+                                            isPaused = !isPaused
+                                            showMenu = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
 
 
 
@@ -322,7 +366,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    // Bouton mute
+                    if (gameState != GameState.PLAYING) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -343,11 +387,15 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
+                }
 
                 Music(id = R.raw.musiquejeu)
             }
         }
     }
+
+
+
 
     override fun onPause() {
         super.onPause()

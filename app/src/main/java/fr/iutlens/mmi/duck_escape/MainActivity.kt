@@ -62,7 +62,7 @@ class MainActivity : ComponentActivity() {
         loadSpritesheet(R.drawable.hex, 2, 1)
         loadSpritesheet(R.drawable.bois, 1, 1)
         loadSpritesheet(R.drawable.duck, 4, 1)
-        loadSpritesheet(R.drawable.vers, 1, 1)
+        loadSpritesheet(R.drawable.corde, 1, 1)
 
         loadSound(R.raw.message)
 

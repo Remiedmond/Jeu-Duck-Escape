@@ -128,7 +128,7 @@ fun randomBlockBonusEffect(tileMap: HexTiledArea, map: ArrayTileMap) {
     val heros = BasicSprite(R.drawable.perso, 6f * tileMap.w, 3f * tileMap.h)
     val canard = EnemySprite(R.drawable.duck, 5f * tileMap.w, 5f * tileMap.h, distanceMap = distance, speed = 0.05f)
     // Ici on génére le bonus en utilisant la méthode hexTiledArea puis on le limite à la taille de la zone de jeu et on l'empêche de se générer sur des blocs
-    val vers = mutableSpriteListOf<BasicSprite>()
+    val corde = mutableSpriteListOf<BasicSprite>()
 
         GlobalScope.launch {
             repeat(1) {
@@ -151,11 +151,11 @@ fun randomBlockBonusEffect(tileMap: HexTiledArea, map: ArrayTileMap) {
                     val randomDelay = (5000..40000).random().toLong()
                     delay(randomDelay)
                     val newSprite = BasicSprite(
-                        R.drawable.vers,
+                        R.drawable.corde,
                         x,
                         y
                     )
-                    vers.add(newSprite)
+                    corde.add(newSprite)
                 }
             }
         }
@@ -196,7 +196,7 @@ fun randomBlockBonusEffect(tileMap: HexTiledArea, map: ArrayTileMap) {
 
         val game = Game(
         background = tileMap,
-        spriteList = spriteListOf(heros, canard, vers, bois),
+        spriteList = spriteListOf(heros, canard, corde, bois),
         transform = GenericTransform(Constraint.Fill(tileMap)),
         onAction = {
             val (i, j) = tileMap.getCoordIJ(heros.x, heros.y)
@@ -234,14 +234,14 @@ fun randomBlockBonusEffect(tileMap: HexTiledArea, map: ArrayTileMap) {
         }
         // Ici on vérifie s'il y a collision entre le héros et les duckBlocks
         val toRemove = mutableListOf<BasicSprite>()
-        vers.forEach { duckBlock ->
+        corde.forEach { duckBlock ->
             if (checkCollision(heros, duckBlock)) {
                 toRemove += duckBlock
                 triggerBonusEffect(duckBlock, canard)
                 return@forEach
             }
         }
-        vers.removeAll(toRemove)
+        corde.removeAll(toRemove)
 
         val removebonus2 = mutableListOf<BasicSprite>()
         bois.forEach { bonus ->
@@ -269,7 +269,7 @@ fun randomBlockBonusEffect(tileMap: HexTiledArea, map: ArrayTileMap) {
 fun GameBPreview() {
     LocalContext.current.loadSpritesheet(R.drawable.hex, 2, 1)
     LocalContext.current.loadSpritesheet(R.drawable.perso, 2, 1)
-    LocalContext.current.loadSpritesheet(R.drawable.vers, 1, 1)
+    LocalContext.current.loadSpritesheet(R.drawable.corde, 1, 1)
     LocalContext.current.loadSpritesheet(R.drawable.bois, 1, 1)
     LocalContext.current.loadSpritesheet(R.drawable.duck, 4, 1)
     val game = makeGameB{}

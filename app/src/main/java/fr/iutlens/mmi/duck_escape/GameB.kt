@@ -30,6 +30,8 @@ import fr.iutlens.mmi.duck_escape.game.transform.GenericTransform
 import fr.iutlens.mmi.duck_escape.ui.theme.MyApplicationTheme
 import fr.iutlens.mmi.duck_escape.utils.distanceMap
 import fr.iutlens.mmi.duck_escape.utils.loadSpritesheet
+import kotlinx.coroutines.*
+
 
 fun HexTiledArea.possible(x: Float, y: Float, xOld: Float, yOld: Float, sprite2: BasicSprite): Boolean {
     val (i, j) = this.getCoordIJ(x, y)
@@ -127,33 +129,39 @@ fun randomBlockBonusEffect(tileMap: HexTiledArea, map: ArrayTileMap) {
     val canard = EnemySprite(R.drawable.duck, 5f * tileMap.w, 5f * tileMap.h, distanceMap = distance, speed = 0.05f)
     // Ici on génére le bonus en utilisant la méthode hexTiledArea puis on le limite à la taille de la zone de jeu et on l'empêche de se générer sur des blocs
     val vers = mutableSpriteListOf<BasicSprite>()
-        repeat(1) {
-            var x: Float
-            var y: Float
-            var attempts = 0
-            val maxAttempts = 100
 
-            do {
-                x = (tileMap.sizeX * Math.random()).toFloat() * tileMap.w
-                y = (tileMap.sizeY * Math.random()).toFloat() * tileMap.h
-                val (i, j) = tileMap.getCoordIJ(x, y)
-                attempts++
-            } while (
-                (!tileMap.possible(x, y, x, y, canard) || map[i, j] == 0)
-                && attempts < maxAttempts
-            )
+        GlobalScope.launch {
+            repeat(1) {
+                var x: Float
+                var y: Float
+                var attempts = 0
+                val maxAttempts = 100
 
-            if (attempts < maxAttempts) {
-                val newSprite = BasicSprite(
-                    R.drawable.vers,
-                    x,
-                    y
+                do {
+                    x = (tileMap.sizeX * Math.random()).toFloat() * tileMap.w
+                    y = (tileMap.sizeY * Math.random()).toFloat() * tileMap.h
+                    val (i, j) = tileMap.getCoordIJ(x, y)
+                    attempts++
+                } while (
+                    (!tileMap.possible(x, y, x, y, canard) || map[i, j] == 0)
+                    && attempts < maxAttempts
                 )
-                vers.add(newSprite)
+
+                if (attempts < maxAttempts) {
+                    val randomDelay = (5000..40000).random().toLong()
+                    delay(randomDelay)
+                    val newSprite = BasicSprite(
+                        R.drawable.vers,
+                        x,
+                        y
+                    )
+                    vers.add(newSprite)
+                }
             }
         }
 
         val bois =  mutableSpriteListOf<BasicSprite>()
+        GlobalScope.launch {
         repeat(1) {
             var x: Float
             var y: Float
@@ -171,6 +179,8 @@ fun randomBlockBonusEffect(tileMap: HexTiledArea, map: ArrayTileMap) {
             )
 
             if (attempts < maxAttempts) {
+                val randomDelay = (2000..30000).random().toLong()
+                delay(randomDelay)
                 val newSprite = BasicSprite(
                     R.drawable.bois,
                     x,
@@ -179,7 +189,7 @@ fun randomBlockBonusEffect(tileMap: HexTiledArea, map: ArrayTileMap) {
                 bois.add(newSprite)
             }
         }
-
+}
 
 
 
@@ -243,7 +253,6 @@ fun randomBlockBonusEffect(tileMap: HexTiledArea, map: ArrayTileMap) {
         }
 
         bois.removeAll(removebonus2)
-
 
         // Check if duck is surrounded on every frame
         if (tileMap.isDuckSurrounded(canard)) {

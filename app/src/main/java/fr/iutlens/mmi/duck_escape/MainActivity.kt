@@ -31,6 +31,7 @@ import fr.iutlens.mmi.duck_escape.ui.theme.MyApplicationTheme
 import fr.iutlens.mmi.duck_escape.utils.loadSound
 import fr.iutlens.mmi.duck_escape.utils.loadSpritesheet
 import androidx.compose.animation.core.*
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import coil.compose.AsyncImage
 import coil.decode.ImageDecoderDecoder
@@ -124,7 +125,8 @@ class MainActivity : ComponentActivity() {
                             .decoderFactory(ImageDecoderDecoder.Factory())
                             .build(),
                         contentDescription = "Background GIF",
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
                     )
 
                     when (gameState) {
@@ -181,10 +183,12 @@ class MainActivity : ComponentActivity() {
 
                         GameState.PLAYING -> {
                             Image(
-                                painter = painterResource(id = R.drawable.ferme),
+                                painter = painterResource(id = R.drawable.fond_plateau),
                                 contentDescription = "Image de background",
                                 modifier = Modifier
-                                    .fillMaxSize()
+                                    .fillMaxSize(),
+                                contentScale = ContentScale.Crop
+
                             )
 
                                 // Vue du jeu

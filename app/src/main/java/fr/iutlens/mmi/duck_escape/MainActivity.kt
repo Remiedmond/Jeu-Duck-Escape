@@ -73,6 +73,9 @@ class MainActivity : ComponentActivity() {
                 var gameState by remember { mutableStateOf(GameState.HOME) }
                 var timeLeft by remember { mutableStateOf(45) }
                 var gameSession by remember { mutableStateOf(0) }
+                // MENU BURGER
+                var showMenu by remember { mutableStateOf(false) }
+                var isPaused by remember { mutableStateOf(false) }
 
                 var game by remember {
                     mutableStateOf(
@@ -108,16 +111,27 @@ class MainActivity : ComponentActivity() {
                     label = "alphaAnimation"
                 )
                 val textColor = if (isCritical) Color.Red else Color.White
+
                 // Décompte du temps en mode PLAYING
-                LaunchedEffect(gameSession) {
-                    if (gameState == GameState.PLAYING) {
-                        while (timeLeft > 0) {
-                            delay(1000L)
-                            timeLeft--
+                if (gameState == GameState.PLAYING) {
+                    LaunchedEffect(gameSession, isPaused) {
+                        if (gameState == GameState.PLAYING && !isPaused) {
+                            while (timeLeft > 0) {
+                                delay(1000L)
+                                timeLeft--
+
+                                // Vérifier si le jeu a été mis en pause pendant le comptage
+                                if (isPaused) break
+                            }
+
+                            // Si le temps est écoulé et que le jeu n'est pas en pause, perdre
+                            if (timeLeft <= 0 && !isPaused) {
+                                gameState = GameState.LOSE
+                            }
                         }
-                        gameState = GameState.LOSE
                     }
                 }
+
 
                 Box(Modifier.fillMaxSize()) {
 
@@ -201,7 +215,11 @@ class MainActivity : ComponentActivity() {
                                         .size(200.dp)
                                         .align(Alignment.BottomStart)
                                         .padding(16.dp),
-                                    action = action
+                                    action = {
+                                        if (!isPaused) {
+                                            action
+                                        }
+                                    }
                                 )
                             }
 
@@ -210,9 +228,13 @@ class MainActivity : ComponentActivity() {
                                     .size(150.dp)
                                     .align(Alignment.BottomStart)
                                     .padding(16.dp)
-                            ) { game.joystickPosition = it }
+                            ) {
+                                // Ne mettre à jour la position du joystick que si le jeu n'est pas en pause
+                                if (!isPaused) {
+                                    game.joystickPosition = it
+                                }
+                            }
 
-                            // Bouton Retour
                             Button(
                                 modifier = Modifier.align(Alignment.TopStart),
                                 onClick = { gameState = GameState.HOME },
@@ -222,37 +244,52 @@ class MainActivity : ComponentActivity() {
                                     painter = painterResource(id = R.drawable.home),
                                     contentDescription = "Retour à l'accueil",
                                     modifier = Modifier
+                                        .padding(16.dp)
                                         .size(50.dp)
-                                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+                                        .clip(
+                                            androidx.compose.foundation.shape.RoundedCornerShape(
+                                                10.dp
+                                            )
+                                        )
                                 )
                             }
 
                             // Bouton Posage de Bloc
                             Button(
                                 modifier = Modifier.align(Alignment.BottomEnd),
-                                onClick = { game.onAction?.invoke(game) },
+                                onClick = {
+                                    // Bloquer l'action si le jeu est en pause
+                                    if (!isPaused) {
+                                        game.onAction?.invoke(game)
+                                    }
+                                },
                                 colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)
                             ) {
                                 Image(
                                     painter = painterResource(id = R.drawable.put),
                                     contentDescription = "Posage de Bloc",
                                     modifier = Modifier
+                                        .padding(16.dp)
                                         .size(50.dp)
-                                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+                                        .clip(
+                                            androidx.compose.foundation.shape.RoundedCornerShape(
+                                                10.dp
+                                            )
+                                        )
                                 )
                             }
 
                             // Texte du temps
                             Text(
-                                text = "Temps restant: $timeLeft sec",
-                                color = textColor,
+                                text = if (isPaused) "PAUSE" else "Temps restant: $timeLeft sec",
+                                color = if (isPaused) Color.Yellow else textColor,
                                 style = TextStyle(
                                     fontSize = 24.sp,
                                     fontFamily = Digital7Font,
                                     fontWeight = FontWeight.Normal
                                 ),
                                 modifier = Modifier
-                                    .alpha(if (isCritical) alpha else 1f)
+                                    .alpha(if (isCritical && !isPaused) alpha else 1f)
                                     .align(Alignment.TopCenter)
                                     .padding(top = 10.dp)
                             )
@@ -276,9 +313,9 @@ class MainActivity : ComponentActivity() {
                                     .padding(15.dp)
                             )
 
-                            // MENU BURGER
-                            var showMenu by remember { mutableStateOf(false) }
-                            var isPaused by remember { mutableStateOf(false) }
+
+
+
 
                             Box(modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)) {
                                 Button(
@@ -298,6 +335,13 @@ class MainActivity : ComponentActivity() {
                                 ) {
                                     DropdownMenuItem(
                                         text = { Text("Son") },
+                                        leadingIcon = {
+                                            Image(
+                                                painter = painterResource(id = if (!mute) R.drawable.volumeon else R.drawable.volumeoff),
+                                                contentDescription = if (mute) "Avec son" else "Sans son",
+                                                modifier = Modifier.size(24.dp)
+                                            )
+                                        },
                                         onClick = {
                                             mute = !mute
                                             showMenu = false
@@ -342,9 +386,36 @@ class MainActivity : ComponentActivity() {
                                     Text(text = "Recommencer", color = Color.White)
                                 }
                             }
+                            Button(
+                                modifier = Modifier.align(Alignment.TopStart),
+                                onClick = { gameState = GameState.HOME },
+                                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)
+                            ) {
+                                Image(
+                                    painter = painterResource(id = R.drawable.home),
+                                    contentDescription = "Retour à l'accueil",
+                                    modifier = Modifier
+                                        .padding(16.dp)
+                                        .size(50.dp)
+                                        .clip(
+                                            androidx.compose.foundation.shape.RoundedCornerShape(
+                                                10.dp
+                                            )
+                                        )
+                                )
+                            }
                         }
 
                         GameState.WON -> {
+                            AsyncImage(
+                                model = ImageRequest.Builder(LocalContext.current)
+                                    .data(R.drawable.fondgagne)
+                                    .decoderFactory(ImageDecoderDecoder.Factory())
+                                    .build(),
+                                contentDescription = "Background GIF",
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop
+                            )
                             Column(
                                 modifier = Modifier.align(Alignment.Center),
                                 horizontalAlignment = Alignment.CenterHorizontally
@@ -363,12 +434,31 @@ class MainActivity : ComponentActivity() {
                                     Text(text = "Recommencer", color = Color.White)
                                 }
                             }
+                            Button(
+                                modifier = Modifier.align(Alignment.TopStart),
+                                onClick = { gameState = GameState.HOME },
+                                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)
+                            ) {
+                                Image(
+                                    painter = painterResource(id = R.drawable.home),
+                                    contentDescription = "Retour à l'accueil",
+                                    modifier = Modifier
+                                        .padding(16.dp)
+                                        .size(50.dp)
+                                        .clip(
+                                            androidx.compose.foundation.shape.RoundedCornerShape(
+                                                10.dp
+                                            )
+                                        )
+                                )
+                            }
                         }
                     }
 
                     if (gameState != GameState.PLAYING) {
                     Row(
                         modifier = Modifier
+                            .padding(16.dp)
                             .fillMaxWidth()
                             .align(Alignment.TopEnd),
                         horizontalArrangement = Arrangement.End

@@ -155,6 +155,7 @@ class MainActivity : ComponentActivity() {
                             ) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     Button(
+                                        modifier =   Modifier.size(250.dp).offset(y = (10).dp),
                                         colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
                                         onClick = {
                                             resetGame()
@@ -167,10 +168,14 @@ class MainActivity : ComponentActivity() {
                                         )
                                     }
                                     Button(
-                                        modifier = Modifier.padding(16.dp),
-                                        onClick = { launchTutorial() }
+                                        colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+                                        onClick = { launchTutorial() },
+                                        modifier =   Modifier.size(300.dp).offset(y = (-99).dp)
                                     ) {
-                                        Text(text = "Tutoriel", color = Color.White)
+                                        Image(
+                                            painter = painterResource(id = R.drawable.tutoriel),
+                                            contentDescription = "Tutoriel"
+                                        )
                                     }
                                 }
                             }
@@ -227,7 +232,7 @@ class MainActivity : ComponentActivity() {
                                 modifier = Modifier
                                     .size(150.dp)
                                     .align(Alignment.BottomStart)
-                                    .padding(16.dp)
+                                    .padding(26.dp)
                             ) {
                                 // Ne mettre à jour la position du joystick que si le jeu n'est pas en pause
                                 if (!isPaused) {
@@ -294,23 +299,23 @@ class MainActivity : ComponentActivity() {
                                     .padding(top = 10.dp)
                             )
 
-                            // Vies affichées
+
                             Image(
-                                painter = painterResource(id = R.drawable.full),
-                                contentDescription = "Vie restante",
+                                painter = painterResource(id = R.drawable.icon),
+                                contentDescription = "Logo à gauche",
                                 modifier = Modifier
-                                    .size(40.dp)
-                                    .align(Alignment.TopStart)
-                                    .padding(15.dp)
+                                    .size(80.dp)
+                                    .align(Alignment.CenterStart)
+                                    .padding(25.dp)
                             )
 
                             Image(
-                                painter = painterResource(id = R.drawable.broken),
-                                contentDescription = "Vie perdue",
+                                painter = painterResource(id = R.drawable.icon),
+                                contentDescription = "Logo à droite",
                                 modifier = Modifier
-                                    .size(40.dp)
-                                    .align(Alignment.TopEnd)
-                                    .padding(15.dp)
+                                    .size(80.dp)
+                                    .align(Alignment.CenterEnd)
+                                    .padding(25.dp)
                             )
 
 
@@ -374,16 +379,21 @@ class MainActivity : ComponentActivity() {
                             ) {
                                 Image(
                                     painter = painterResource(id = R.drawable.over),
-                                    contentDescription = "Game Over"
+                                    contentDescription = "Game Over",
+                                    modifier =   Modifier.size(300.dp).offset(y = (9).dp),
                                 )
                                 Button(
-                                    modifier = Modifier.padding(16.dp),
+                                    modifier =   Modifier.size(300.dp).offset(y = (-99).dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
                                     onClick = {
                                         resetGame()
                                         gameState = GameState.PLAYING
                                     }
                                 ) {
-                                    Text(text = "Recommencer", color = Color.White)
+                                    Image(
+                                        painter = painterResource(id = R.drawable.recommencer),
+                                        contentDescription = "Recommencer"
+                                    )
                                 }
                             }
                             Button(
@@ -421,17 +431,22 @@ class MainActivity : ComponentActivity() {
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Image(
+                                    modifier =   Modifier.size(300.dp).offset(y = (9).dp),
                                     painter = painterResource(id = R.drawable.gagne),
                                     contentDescription = "Victoire"
                                 )
                                 Button(
-                                    modifier = Modifier.padding(16.dp),
+                                    modifier =   Modifier.size(300.dp).offset(y = (-99).dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
                                     onClick = {
                                         resetGame()
                                         gameState = GameState.PLAYING
                                     }
                                 ) {
-                                    Text(text = "Recommencer", color = Color.White)
+                                    Image(
+                                        painter = painterResource(id = R.drawable.recommencer),
+                                        contentDescription = "Recommencer"
+                                    )
                                 }
                             }
                             Button(
@@ -456,6 +471,14 @@ class MainActivity : ComponentActivity() {
                     }
 
                     if (gameState != GameState.PLAYING) {
+                        Image(
+                            painter = painterResource(id = R.drawable.icon),
+                            contentDescription = "Logo à gauche",
+                            modifier = Modifier
+                                .size(80.dp)
+                                .align(Alignment.TopCenter)
+                                .padding(top = 20.dp)
+                        )
                     Row(
                         modifier = Modifier
                             .padding(16.dp)

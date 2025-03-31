@@ -33,12 +33,12 @@ import fr.iutlens.mmi.duck_escape.utils.loadSpritesheet
 import androidx.compose.animation.core.*
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.ui.input.key.Key.Companion.Music
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import coil.compose.AsyncImage
 import coil.decode.ImageDecoderDecoder
 import coil.request.ImageRequest
-import coil.ImageLoader
 
 val Digital7Font = FontFamily(
     Font(R.font.digital_7, FontWeight.Normal),
@@ -50,7 +50,8 @@ enum class GameState {
     TUTORIAL,
     PLAYING,
     WON,
-    LOSE
+    LOSE,
+    CREDITS
 }
 
 class MainActivity : ComponentActivity() {
@@ -96,6 +97,10 @@ class MainActivity : ComponentActivity() {
 
                 fun launchTutorial() {
                     gameState = GameState.TUTORIAL
+                }
+
+                fun launchCredits() {
+                    gameState = GameState.CREDITS
                 }
 
 
@@ -154,8 +159,16 @@ class MainActivity : ComponentActivity() {
                                 contentAlignment = Alignment.Center
                             ) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Image(
+                                        painter = painterResource(id = R.drawable.icon),
+                                        contentDescription = "Logo à gauche",
+                                        modifier = Modifier
+                                            .size(80.dp)
+                                            .padding(top = 20.dp)
+                                    )
                                     Button(
-                                        modifier =   Modifier.size(250.dp).offset(y = (10).dp),
+                                        modifier = Modifier
+                                            .height(100.dp),
                                         colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
                                         onClick = {
                                             resetGame()
@@ -167,21 +180,33 @@ class MainActivity : ComponentActivity() {
                                             contentDescription = "Commencer"
                                         )
                                     }
+
                                     Button(
+                                        modifier = Modifier
+                                            .height(100.dp),
                                         colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
-                                        onClick = { launchTutorial() },
-                                        modifier =   Modifier.size(300.dp).offset(y = (-99).dp)
+                                        onClick = { launchTutorial() }
                                     ) {
                                         Image(
                                             painter = painterResource(id = R.drawable.tutoriel),
                                             contentDescription = "Tutoriel"
                                         )
                                     }
+
+                                    Button(
+                                        modifier = Modifier.height(50.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+                                        onClick = { launchCredits() }
+                                    ) {
+                                        Image(
+                                            painter = painterResource(id = R.drawable.credits),
+                                            contentDescription = "Credits"
+                                        )
+                                    }
                                 }
                             }
                         }
-
-                        GameState.TUTORIAL -> {
+                    GameState.TUTORIAL -> {
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
@@ -189,7 +214,7 @@ class MainActivity : ComponentActivity() {
                                 contentAlignment = Alignment.Center
                             ) {
                                 Image(
-                                    painter = painterResource(id = R.drawable.duck_icon),
+                                    painter = painterResource(id = R.drawable.duck),//TODO icon
                                     contentDescription = "Tutorial Image",
                                     modifier = Modifier.fillMaxSize()
                                 )
@@ -200,6 +225,10 @@ class MainActivity : ComponentActivity() {
                                     Text(text = "Fermer", color = Color.White)
                                 }
                             }
+                        }
+
+                        GameState.CREDITS -> {
+                            CreditsPage(onBack = { gameState = GameState.HOME })
                         }
 
                         GameState.PLAYING -> {
@@ -470,7 +499,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    if (gameState != GameState.PLAYING) {
+                    if (gameState != GameState.PLAYING && gameState != GameState.HOME) {
                         Image(
                             painter = painterResource(id = R.drawable.icon),
                             contentDescription = "Logo à gauche",

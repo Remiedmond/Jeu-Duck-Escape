@@ -203,9 +203,10 @@ fun randomBlockBonusEffect(tileMap: HexTiledArea, map: ArrayTileMap) {
             if (map.contains(i to j)) {
                 map[i, j] = 1 - map[i, j]
                 distance.update()
-                canard.forceMove()
+
                 if (canard.won()) onGameEnd(false)
                 if (canard.lose()) onGameEnd(true)
+                canard.forceMove()
             }
         }
     )

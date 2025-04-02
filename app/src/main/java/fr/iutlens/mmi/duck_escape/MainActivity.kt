@@ -183,7 +183,7 @@ class MainActivity : ComponentActivity() {
 
                                     Button(
                                         modifier = Modifier
-                                            .height(100.dp),
+                                            .height(60.dp),
                                         colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
                                         onClick = { launchTutorial() }
                                     ) {
@@ -207,24 +207,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                     GameState.TUTORIAL -> {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(Color.Black.copy(alpha = 0.8f)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.duck),//TODO icon
-                                    contentDescription = "Tutorial Image",
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                                Button(
-                                    onClick = { gameState = GameState.HOME },
-                                    modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp)
-                                ) {
-                                    Text(text = "Fermer", color = Color.White)
-                                }
-                            }
+                        TutoPage(onBack = { gameState = GameState.HOME })
                         }
 
                         GameState.CREDITS -> {

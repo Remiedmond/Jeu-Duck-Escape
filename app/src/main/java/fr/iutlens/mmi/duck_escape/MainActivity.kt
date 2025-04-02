@@ -491,6 +491,8 @@ class MainActivity : ComponentActivity() {
                                 .align(Alignment.TopCenter)
                                 .padding(top = 20.dp)
                         )
+                    }
+                    if (gameState != GameState.PLAYING ) {
                     Row(
                         modifier = Modifier
                             .padding(16.dp)

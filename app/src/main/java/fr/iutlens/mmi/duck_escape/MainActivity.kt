@@ -354,7 +354,7 @@ class MainActivity : ComponentActivity() {
                                         text = { Text("Son") },
                                         leadingIcon = {
                                             Image(
-                                                painter = painterResource(id = if (!mute) R.drawable.volumeon else R.drawable.volumeoff),
+                                                painter = painterResource(id = if (!mute) R.drawable.volumeoff else R.drawable.volumeon),
                                                 contentDescription = if (mute) "Avec son" else "Sans son",
                                                 modifier = Modifier.size(24.dp)
                                             )
@@ -505,7 +505,7 @@ class MainActivity : ComponentActivity() {
                             onClick = { mute = !mute }
                         ) {
                             Image(
-                                painter = painterResource(id = if (!mute) R.drawable.volumeon else R.drawable.volumeoff),
+                                painter = painterResource(id = if (!mute) R.drawable.volumeoff else R.drawable.volumeon),
                                 contentDescription = "Toggle Sound",
                                 modifier = Modifier
                                     .size(50.dp)

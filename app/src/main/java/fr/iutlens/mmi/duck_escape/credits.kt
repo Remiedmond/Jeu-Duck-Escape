@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
             Text("Interprétation de la musique : Rémi EDMOND & l'harmonie municipale d'Achicourt")
             Spacer(modifier = Modifier.height(20.dp))
             Text("Un grand merci à tous les contributeurs !")
+            Text("Et un grand merci à Mr Dubois pour son aide !")
         }
     }
 }

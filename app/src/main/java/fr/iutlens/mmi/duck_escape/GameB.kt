@@ -72,7 +72,7 @@ fun checkCollision(sprite1: BasicSprite, sprite2: BasicSprite): Boolean {
 }
 // C'est la function qui ce déclenche quand il y a collision entre le héros et un bonus
 fun triggerBonusEffect(bonus: BasicSprite, enemy: EnemySprite) {
-    enemy.freeze(4000)
+    enemy.freeze(2000)
 }
 
 fun randomBlockBonusEffect(tileMap: HexTiledArea, map: ArrayTileMap) {
